@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>健身饮食训练记账</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;font-family:system-ui,sans-serif}
+body{background:#121c18;color:#e8f5ee;padding-bottom:90px}
+header{padding:16px;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #22382f}
+.tab-bar{position:fixed;bottom:0;left:0;right:0;background:#121c18;border-top:1px solid #22382f;display:flex}
+.tab{flex:1;text-align:center;padding:14px 0;color:#88a89b}
+.tab.active{color:#4ade80}
+.container{padding:16px}
+.card{background:#182822;border-radius:12px;padding:16px;margin-bottom:12px}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+.stat{flex:1;min-width:80px;text-align:center;padding:12px;border-radius:8px}
+.carb{background:#1a2b40;color:#93c5fd}
+.prot{background:#17332a;color:#86efac}
+.fat{background:#3a291c;color:#fdba74}
+input,textarea,button{border:none;border-radius:8px;padding:10px;font-size:16px}
+input,textarea{width:100%;background:#0f1a16;color:#fff;margin:6px 0}
+button{cursor:pointer}
+.btn-green{background:#22c55e;color:#052e16}
+.btn-red{background:#dc2626;color:#fff}
+.btn-gray{background:#293f36;color:#cbd5e1}
+.search{width:100%}
+.tag-scroll{display:flex;gap:6px;overflow-x:auto;padding:8px 0}
+.tag{padding:6px 10px;background:#20352d;border-radius:20px;white-space:nowrap}
+.tag.active{background:#22c55e;color:#052e16}
+.food-card{padding:12px;background:#14231d;border-radius:10px;margin:8px 0}
+.hint{color:#88a89b;font-size:14px}
+</style>
+</head>
+<body>
+<header>
+  <h2>饮食记账</h2>
+  <div>
+    <button id="toggleDay">训练日</button>
+    <span id="dateText">12-01 周二</span>
+  </div>
+</header>
+
+<div class="container" id="pageWrap"></div>
+
+<div class="tab-bar">
+  <div class="tab active" data-page="today">今日</div>
+  <div class="tab" data-page="plan">方案</div>
+  <div class="tab" data-page="menu">菜品菜单</div>
+  <div class="tab" data-page="body">身体</div>
+  <div class="tab" data-page="history">历史</div>
+  <div class="tab" data-page="setting">设置</div>
+</div>
+
+<script>
+// ========== 基础配置 ==========
+const SETTING_KEY = "fit_setting";
+const FOOD_KEY = "fit_foods";
+const TRAIN_KEY = "fit_train";
+const WEIGHT_KEY = "fit_weight";
+const BMR_BASE = 10 * 100 + 6.25 * 185 - 5 * 21 + 5;
+let setting = JSON.parse(localStorage.getItem(SETTING_KEY) || `{
+  "isTrainDay":true,
+  "carbGoal":150,
+  "protGoal":150,
+  "fatGoal":50,
+  "aeroType":"爬楼机"
+}`);
+
+// 食材库：蔬菜归零、肉类炒制、虾仁水煮、快餐
+const foodLib = [
+  {name:"菠菜",cat:"veg",c:0,p:0,f:0,note:"水煮绿叶菜"},
+  {name:"生菜",cat:"veg",c:0,p:0,f:0,note:"水煮绿叶菜"},
+  {name:"油麦菜",cat:"veg",c:0,p:0,f:0,note:"水煮绿叶菜"},
+  {name:"小白菜",cat:"veg",c:0,p:0,f:0,note:"水煮绿叶菜"},
+  {name:"青菜",cat:"veg",c:0,p:0,f:0,alias:["青菜"],note:"映射小白菜"},
+  {name:"大白菜",cat:"veg",c:0,p:0,f:0,note:"水煮绿叶菜"},
+  {name:"紫甘蓝",cat:"veg",c:0,p:0,f:0,note:"水煮绿叶菜"},
+  {name:"韭菜",cat:"veg",c:0,p:0,f:0,note:"水煮绿叶菜"},
+  {name:"西兰花",cat:"veg",c:4.6,p:2.4,f:0.4},
+  {name:"炒鸡胸肉",cat:"meat",c:1,p:19.4,f:9.5},
+  {name:"水煮虾仁",cat:"sea",c:0,p:18,f:0.8},
+  {name:"香蕉",cat:"fruit",c:22.8,p:1.1,f:0.3},
+  {name:"熟白米饭",cat:"staple",c:28,p:2.6,f:0.3},
+  {name:"鸡蛋",cat:"egg",c:1,p:13,f:10},
+  {name:"蛋白粉",cat:"supp",c:3,p:80,f:2},
+  // 快餐
+  {name:"塔斯汀香辣鸡腿汉堡",cat:"fast",c:52,p:26,f:22},
+  {name:"华莱士香辣鸡腿堡",cat:"fast",c:46,p:23,f:21},
+  {name:"临榆招牌炸鸡腿",cat:"fast",c:8,p:18,f:14},
+];
+
+// 训练循环模板
+const cycleTemplate = {
+  A:[
+    {name:"卧推",w:77.5,g:5,r:5},
+    {name:"上斜哑铃",w:30,g:3,r:8},
+  ],
+  B:[
+    {name:"高位下拉",w:90,g:4,r:8},
+    {name:"杠铃划船",w:75,g:4,r:8},
+  ],
+  C:[
+    {name:"器械深蹲",w:200,g:3,r:8},
+    {name:"罗马尼亚硬拉",w:105,g:3,r:8},
+  ]
+};
+
+let currentPage = "today";
+let foodList = JSON.parse(localStorage.getItem(FOOD_KEY) || "[]");
+let trainList = JSON.parse(localStorage.getItem(TRAIN_KEY) || "{}");
+let listening = false;
+let rec;
+
+// 页面切换
+document.querySelectorAll(".tab").forEach(tab=>{
+  tab.onclick = ()=>{
+    document.querySelectorAll(".tab").forEach(t=>t.classList.remove("active"));
+    tab.classList.add("active");
+    currentPage = tab.dataset.page;
+    render();
+  }
+})
+
+function saveFood(){localStorage.setItem(FOOD_KEY,JSON.stringify(foodList))}
+function saveTrain(){localStorage.setItem(TRAIN_KEY,JSON.stringify(trainList))}
+function saveSetting(){localStorage.setItem(SETTING_KEY,JSON.stringify(setting))}
+
+// 获取当日字符串 2026-12-01 周二
+function getDayStr(d=new Date()){
+  const week = ["周日","周一","周二","周三","周四","周五","周六"][d.getDay()];
+  return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")} ${week}`;
+}
+function getTodayKey(){return getDayStr().split(" ")[0]}
+
+// 语音开关
+function startVoice(onResult){
+  if(!("webkitSpeechRecognition" in window) && !("SpeechRecognition" in window)){alert("浏览器不支持语音识别");return}
+  if(listening){rec.abort();listening=false;return}
+  rec = new (window.SpeechRecognition||window.webkitSpeechRecognition)();
+  rec.continuous = false;rec.interimResults = false;
+  rec.onstart = ()=>listening=true;
+  rec.onend = ()=>listening=false;
+  rec.onresult = (e)=>onResult(e.results[0][0].transcript);
+  rec.start();
+}
+
+// 食材匹配（优先精确别名）
+function matchFood(input){
+  const s = input.trim();
+  for(const f of foodLib){
+    if(f.name === s || (f.alias||[]).includes(s)) return f;
+  }
+  for(const f of foodLib){
+    if(f.name.includes(s)) return f;
+  }
+  return null;
+}
+
+// 渲染主入口
+function render(){
+  const wrap = document.getElementById("pageWrap");
+  document.getElementById("toggleDay").innerText = setting.isTrainDay ? "训练日" : "休息日";
+  document.getElementById("dateText").innerText = getDayStr();
+  const todayKey = getTodayKey();
+  const todayFood = foodList.filter(it=>it.dateKey === todayKey);
+  const todayTrain = trainList[todayKey] || [];
+
+  if(currentPage === "today"){
+    let sumC = todayFood.reduce((a,b)=>a+b.c*b.g/100,0);
+    let sumP = todayFood.reduce((a,b)=>a+b.p*b.g/100,0);
+    let sumF = todayFood.reduce((a,b)=>a+b.f*b.g/100,0);
+    wrap.innerHTML = `
+      <div class="row">
+        <div class="stat carb"><div>${sumC.toFixed(1)}</div>碳水</div>
+        <div class="stat prot"><div>${sumP.toFixed(1)}</div>蛋白</div>
+        <div class="stat fat"><div>${sumF.toFixed(1)}</div>脂肪</div>
+      </div>
+      <div class="card">
+        <input id="foodInput" placeholder="例：炒鸡胸肉 150g / 菠菜 200g">
+        <div class="row">
+          <button class="btn-green" id="addFood">添加</button>
+          <button class="btn-gray" id="voiceFood">语音录入</button>
+        </div>
+      </div>
+      <div class="card">
+        <h3>今日饮食记录</h3>
+        ${todayFood.length === 0 ? `<div class="hint">暂无记录</div>` : todayFood.map((it,i)=>`
+          <div>${it.name} ${it.g}g | C:${(it.c*it.g/100).toFixed(1)} P:${(it.p*it.g/100).toFixed(1)} F:${(it.f*it.g/100).toFixed(1)}
+            <button class="btn-red del-food" data-idx="${i}">删除</button>
+          </div>
+        `).join("")}
+      </div>
+    `;
+    document.getElementById("addFood").onclick = ()=>{
+      const txt = document.getElementById("foodInput").value;
+      const m = txt.match(/(.+?)\s*(\d+)/);
+      if(!m) return alert("格式：名字 + 克数");
+      const fd = matchFood(m[1]);
+      if(!fd) return alert("没有匹配到食材");
+      foodList.push({...fd,g:+m[2],dateKey:todayKey});
+      saveFood();render();
+    }
+    document.getElementById("voiceFood").onclick = ()=>startVoice(t=>{
+      document.getElementById("foodInput").value = t;
+    })
+    document.querySelectorAll(".del-food").forEach(b=>b.onclick=()=>{
+      foodList.splice(+b.dataset.idx,1);saveFood();render();
+    })
+  }else if(currentPage === "menu"){
+    wrap.innerHTML = `
+      <input class="search" id="searchFood" placeholder="搜索食材、品牌">
+      <div class="tag-scroll">
+        ${["全部","veg","meat","sea","fruit","staple","fast"].map((t,i)=>`<div class="tag ${i===0?'active':''}">${t}</div>`).join("")}
+      </div>
+      <div id="foodListWrap">
+        ${foodLib.map(f=>`
+          <div class="food-card">
+            <b>${f.name}</b> <span class="hint">${f.note||""}</span>
+            <div>每100g：碳${f.c} 蛋白${f.p} 脂肪${f.f}</div>
+            <button class="btn-green addMenu" data-name="${f.name}">添加100g</button>
+          </div>
+        `).join("")}
+      </div>
+    `;
+    document.querySelectorAll(".addMenu").forEach(b=>b.onclick=()=>{
+      const fd = foodLib.find(x=>x.name === b.dataset.name);
+      foodList.push({...fd,g:100,dateKey:todayKey});saveFood();render();
+    })
+  }else if(currentPage === "body"){
+    wrap.innerHTML = `
+      <div class="card">
+        <h3>训练记录</h3>
+        <textarea id="trainInput" placeholder="卧推 80 5 5"></textarea>
+        <div class="row">
+          <button class="btn-green" id="addTrain">加入今天</button>
+          <button class="btn-gray" id="voiceTrain">语音记训练</button>
+          <button class="btn-red" id="clearTrain">清空</button>
+        </div>
+        <div class="hint">${todayTrain.length ? todayTrain.map(x=>`${x.name} ${x.w}kg ${x.g}组${x.r}次`).join("<br>") : "今天还没记录训练"}</div>
+      </div>
+      <div class="card">
+        <h3>消耗估算（爬楼机40min）</h3>
+        <div>基础代谢：${BMR_BASE.toFixed(0)} kcal</div>
+        <div>训练日叠加爬楼机消耗：~420 kcal</div>
+      </div>
+    `;
+    document.getElementById("voiceTrain").onclick = ()=>startVoice(t=>document.getElementById("trainInput").value = t);
+  }else{
+    wrap.innerHTML = `<div class="card">页面占位，后续扩展</div>`
+  }
+}
+document.getElementById("toggleDay").onclick = ()=>{setting.isTrainDay = !setting.isTrainDay;saveSetting();render()}
+render();
+</script>
+</body>
+</html>
