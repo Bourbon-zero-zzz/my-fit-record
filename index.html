@@ -2,256 +2,2054 @@
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>健身饮食训练记账</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>饮食记账助手</title>
 <style>
-*{box-sizing:border-box;margin:0;padding:0;font-family:system-ui,sans-serif}
-body{background:#121c18;color:#e8f5ee;padding-bottom:90px}
-header{padding:16px;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #22382f}
-.tab-bar{position:fixed;bottom:0;left:0;right:0;background:#121c18;border-top:1px solid #22382f;display:flex}
-.tab{flex:1;text-align:center;padding:14px 0;color:#88a89b}
-.tab.active{color:#4ade80}
-.container{padding:16px}
-.card{background:#182822;border-radius:12px;padding:16px;margin-bottom:12px}
-.row{display:flex;gap:8px;flex-wrap:wrap}
-.stat{flex:1;min-width:80px;text-align:center;padding:12px;border-radius:8px}
-.carb{background:#1a2b40;color:#93c5fd}
-.prot{background:#17332a;color:#86efac}
-.fat{background:#3a291c;color:#fdba74}
-input,textarea,button{border:none;border-radius:8px;padding:10px;font-size:16px}
-input,textarea{width:100%;background:#0f1a16;color:#fff;margin:6px 0}
-button{cursor:pointer}
-.btn-green{background:#22c55e;color:#052e16}
-.btn-red{background:#dc2626;color:#fff}
-.btn-gray{background:#293f36;color:#cbd5e1}
-.search{width:100%}
-.tag-scroll{display:flex;gap:6px;overflow-x:auto;padding:8px 0}
-.tag{padding:6px 10px;background:#20352d;border-radius:20px;white-space:nowrap}
-.tag.active{background:#22c55e;color:#052e16}
-.food-card{padding:12px;background:#14231d;border-radius:10px;margin:8px 0}
-.hint{color:#88a89b;font-size:14px}
+:root{
+  --bg:#0f1512; --card:#18211c; --card2:#1e2a23; --line:#2a3a31;
+  --text:#eaf3ee; --sub:#8fa79a; --green:#3ddc84; --carb:#4aa8ff; --pro:#3ddc84; --fat:#ffb84a;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0 auto;background:radial-gradient(1200px 600px at 50% -10%,#1c2b23 0%,var(--bg) 60%);
+  color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Noto Sans SC","Microsoft YaHei",sans-serif;
+  padding:0 14px 40px;max-width:560px;}
+header{position:sticky;top:0;z-index:12;background:rgba(15,21,18,.95);backdrop-filter:blur(8px);
+  padding:10px 0 0;border-bottom:1px solid var(--line)}
+.top{display:flex;align-items:center;gap:8px;padding-bottom:8px}
+.top h1{font-size:16px;margin:0;font-weight:600;letter-spacing:.5px}
+.top .sp{flex:1}
+.daytype{display:flex;background:var(--card2);border-radius:10px;padding:3px;border:1px solid var(--line)}
+.daytype button{background:none;border:0;color:var(--sub);font-size:12px;padding:5px 9px;border-radius:8px}
+.daytype button.on{background:var(--green);color:#07220f;font-weight:600}
+.datebtn{background:var(--card2);border:1px solid var(--line);color:var(--text);border-radius:10px;padding:6px 9px;font-size:12px}
+.tabs{display:flex;gap:2px;padding-bottom:2px}
+.tabs button{flex:1;background:none;border:0;color:var(--sub);font-size:13px;padding:9px 0;border-bottom:2px solid transparent}
+.tabs button.on{color:var(--text);border-bottom-color:var(--green);font-weight:600}
+
+h2.sec{font-size:12.5px;color:var(--sub);font-weight:500;margin:18px 0 8px;letter-spacing:.5px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:15px}
+.hero{display:flex;align-items:center;gap:14px}
+.hero .kcal{font-size:12.5px;color:var(--sub);line-height:1.5}
+.hero .kcal b{color:var(--text);font-size:20px;font-weight:600}
+.ring{width:92px;height:92px;flex:none;position:relative}
+.ring svg{width:100%;height:100%}
+.ring .ct{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.ring .ct span:first-child{font-size:18px;font-weight:700}
+.ring .ct span:last-child{font-size:10px;color:var(--sub);margin-top:2px}
+.macros{display:grid;gap:9px;margin-top:13px}
+.mrow{background:var(--card2);border-radius:12px;padding:10px 13px}
+.mrow .top{display:flex;justify-content:space-between;font-size:12.5px;margin-bottom:6px}
+.mrow .top b{font-weight:600}
+.mrow .top span{color:var(--sub)}
+.bar{height:6px;background:#0c120f;border-radius:6px;overflow:hidden}
+.bar i{display:block;height:100%;border-radius:6px;transition:width .35s}
+.mrow .nums{display:flex;justify-content:space-between;font-size:11px;color:var(--sub);margin-top:5px}
+
+.voicewrap{display:flex;gap:10px;margin-top:13px;align-items:stretch}
+#mic{flex:1;background:linear-gradient(180deg,#3ddc84,#25b567);border:0;border-radius:16px;color:#06230f;
+  font-size:15px;font-weight:700;padding:16px 0;display:flex;align-items:center;justify-content:center;gap:9px;
+  box-shadow:0 8px 24px rgba(61,220,132,.25);transition:transform .12s}
+#mic:active{transform:scale(.97)}
+#mic.rec{background:linear-gradient(180deg,#ff7a7a,#e53c3c);color:#fff;animation:pulse 1.2s infinite}
+#gymMic.rec{background:linear-gradient(180deg,#ff7a7a,#e53c3c);color:#fff;border-color:#e53c3c;animation:pulse 1.2s infinite}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(229,60,60,.45)}70%{box-shadow:0 0 0 16px rgba(229,60,60,0)}100%{box-shadow:0 0 0 0 rgba(229,60,60,0)}}
+#mic svg{width:20px;height:20px}
+#speak{width:52px;flex:none;background:var(--card2);border:1px solid var(--line);border-radius:16px;color:var(--sub);font-size:11px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px}
+#speak svg{width:17px;height:17px}
+
+textarea#txt{width:100%;min-height:62px;margin-top:9px;background:var(--card2);border:1px solid var(--line);
+  border-radius:12px;color:var(--text);padding:11px;font-size:14px;line-height:1.6;resize:vertical;font-family:inherit}
+textarea#txt::placeholder{color:#5f766a}
+.addrow{display:flex;gap:8px;margin-top:8px}
+.addrow button{flex:1;border:1px solid var(--line);background:var(--card2);color:var(--text);border-radius:12px;padding:10px;font-size:13.5px}
+.addrow button.primary{background:var(--green);border-color:var(--green);color:#06230f;font-weight:700}
+.hint{font-size:11px;color:#61785f;margin-top:8px;line-height:1.65}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.chips button{background:var(--card2);border:1px solid var(--line);color:var(--sub);border-radius:20px;padding:6px 11px;font-size:12px}
+.chips button.on{background:var(--green);color:#06230f;font-weight:600;border-color:var(--green)}
+
+ul.log{list-style:none;padding:0;margin:0;display:grid;gap:7px}
+ul.log li{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px;display:flex;align-items:center;gap:9px}
+ul.log li .n{flex:1;font-size:13.5px}
+ul.log li .n em{font-style:normal;color:var(--sub);font-size:11px;display:block;margin-top:2px}
+ul.log li .del{background:none;border:1px solid var(--line);color:#7d9387;border-radius:9px;padding:5px 8px;font-size:11.5px}
+.empty{color:#5f766a;font-size:12.5px;text-align:center;padding:22px 0}
+
+.plan{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:13px;margin-bottom:9px}
+.plan h3{margin:0 0 8px;font-size:14px;font-weight:600}
+.plan h3 span{font-size:11px;color:var(--sub);font-weight:400;margin-left:6px}
+.plan .items{font-size:13px;line-height:1.85;color:var(--text)}
+.plan .items .g{color:var(--sub)}
+.plan .nut{font-size:11.5px;color:var(--sub);margin-top:7px;line-height:1.6}
+.plan .btns{display:flex;gap:8px;margin-top:10px}
+.plan .btns button{flex:1;border:1px solid var(--line);background:var(--card2);color:var(--text);border-radius:10px;padding:9px;font-size:12.5px}
+.plan .btns button.use{background:var(--green);border-color:var(--green);color:#06230f;font-weight:700}
+.badge{display:inline-block;font-size:10.5px;padding:2px 7px;border-radius:8px;background:#25503a;color:#a8e8c2;margin-left:6px}
+.badge.warn{background:#4a3520;color:#ffcf8a}
+
+.swapcard{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin-top:12px}
+.swapcard .line{display:flex;align-items:center;gap:8px;font-size:13px;margin-bottom:10px}
+.swapcard input{width:78px;background:var(--card2);border:1px solid var(--line);border-radius:9px;color:var(--text);padding:8px;font-size:14px;text-align:right}
+.swapcard .out{font-size:12.5px;color:var(--sub);line-height:1.9}
+.swapcard .out b{color:var(--text);font-weight:600}
+input[type=range]{width:100%;accent-color:#3ddc84}
+
+.setgrid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-top:10px}
+.setgrid label{display:flex;flex-direction:column;gap:5px;font-size:11px;color:var(--sub)}
+.setgrid input{background:var(--card2);border:1px solid #33473b;border-radius:10px;color:var(--text);padding:10px;font-size:15px;font-weight:600;width:100%;text-align:center;font-family:inherit}
+.setgrid input:focus{outline:none;border-color:#3ddc84}
+.toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%) translateY(10px);opacity:0;
+  background:#20302a;border:1px solid var(--line);color:var(--text);padding:10px 15px;border-radius:12px;
+  font-size:12.5px;transition:.25s;pointer-events:none;max-width:88vw;text-align:center;z-index:30;line-height:1.5}
+.toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
+.hide{display:none}
+.ai{border-color:#2e4a3a;background:linear-gradient(180deg,#1a2b22,#18211c)}
+.ai h4{margin:0 0 8px;font-size:13.5px;display:flex;align-items:center;gap:8px}
+.ai .sc{font-size:11px;padding:2px 8px;border-radius:8px;background:#25503a;color:#a8e8c2;font-weight:600}
+.ai .sc.B{background:#4a3f20;color:#ffcf8a}
+.ai .sc.C{background:#4a2a20;color:#ffb0a0}
+.ai .li{font-size:12.5px;line-height:1.85;color:#d8e8de;margin-bottom:6px;padding-left:14px;position:relative}
+.ai .li:before{content:'·';position:absolute;left:4px;color:#3ddc84}
+.ai .li.warn:before{content:'!';color:#ffb84a}
+.ai .ok{font-size:12.5px;line-height:1.85;color:#a8e8c2}
+details.fold{margin:2px 0 4px}
+details.fold summary{list-style:none;font-size:11.5px;color:#7ea48c;padding:4px 0;cursor:pointer}
+details.fold summary::-webkit-details-marker{display:none}
+details.fold summary:before{content:"▸ "}
+details.fold[open] summary:before{content:"▾ "}
+.outgrid{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+.outbtn{text-align:left;background:var(--card2);border:1px solid var(--line);border-radius:12px;
+  padding:9px 10px;color:var(--text);font-family:inherit;font-size:12px;line-height:1.6;display:block}
+.outbtn b{display:block;font-size:12.5px;font-weight:600}
+.outbtn .o1{display:block;color:#9fb8ab;font-size:11px}
+.outbtn .o2{display:block;color:#61785f;font-size:10.5px}
+#q{width:100%;margin-top:2px;background:var(--card2);border:1px solid var(--line);border-radius:12px;
+  color:var(--text);padding:10px 12px;font-size:13.5px;font-family:inherit}
+#q::placeholder{color:#5f766a}
+#qlist{display:grid;gap:6px;margin-top:8px}
+#qlist button{display:flex;justify-content:space-between;align-items:center;gap:8px;background:var(--card);
+  border:1px solid var(--line);border-radius:11px;padding:9px 11px;color:var(--text);font-family:inherit;font-size:12.5px;text-align:left}
+#qlist button span{color:#8fa79a;font-size:11px;flex:none}
+header{padding-top:8px}
+.top h1{font-size:15px}
+.tabs button{font-size:12.5px;padding:10px 0}
+h2.sec{margin:16px 0 7px}
+.card{padding:14px}
+
+/* ===== v3 视觉统一 ===== */
+.primary{background:linear-gradient(180deg,#3ddc84,#2cbd6f);border:0;color:#05230f;font-weight:700;
+  border-radius:11px;padding:10px 14px;font-size:13px;box-shadow:0 4px 14px rgba(61,220,132,.18)}
+.danger{background:rgba(255,107,107,.08)!important;border:1px solid rgba(255,107,107,.45)!important;color:#ff9a8f!important;font-weight:600}
+body{padding-bottom:calc(36px + env(safe-area-inset-bottom))}
+button{cursor:pointer;font-family:inherit}
+button:active{filter:brightness(.94)}
+.murow{display:grid;grid-template-columns:40px 1fr 62px 40px;gap:7px;align-items:center;padding:4px 0;font-size:12px}
+.murow .nm{color:#dbeae1;font-weight:500}
+.murow .track{height:6px;background:#0b110e;border-radius:6px;position:relative;overflow:hidden}
+.murow .track i{position:absolute;left:0;top:0;bottom:0;border-radius:6px}
+.murow .num{color:var(--sub);text-align:right;font-variant-numeric:tabular-nums;font-size:11.5px}
+.murow .tag2{text-align:center;font-size:10.5px;border-radius:7px;padding:2px 0;font-weight:600}
+.tag2.ok{background:#1e3d2c;color:#8fe3b0}
+.tag2.hi{background:#45321c;color:#ffcf8a}
+.tag2.lo{background:#3a2a1a;color:#e9c98f}
+.stat3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:7px}
+.stat3 div{background:var(--card2);border-radius:11px;padding:9px 8px;text-align:center}
+.stat3 b{display:block;font-size:14px;font-weight:600;font-variant-numeric:tabular-nums}
+.stat3 span{font-size:10.5px;color:var(--sub);display:block;margin-top:2px}
+.statrow{display:flex;justify-content:space-between;align-items:center;margin-top:9px;font-size:12px;color:var(--sub)}
+.chip3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:7px;margin-top:8px}
+.chip3 div{background:var(--card2);border-radius:10px;padding:7px 8px;text-align:center;font-size:11px;color:var(--sub);line-height:1.5}
+.chip3 b{display:block;color:var(--text);font-size:12.5px;font-weight:600}
+.empty{border:1px dashed var(--line);border-radius:14px;background:rgba(30,42,35,.35);
+  color:#6d8678;padding:16px 12px;font-size:12.5px;line-height:1.7}
+.empty b{display:block;color:#a8e8c2;font-size:13px;font-weight:600;margin-bottom:3px}
+.plan .btns button.use{background:rgba(61,220,132,.1);border:1px solid rgba(61,220,132,.45);color:#8fe3b0;font-weight:600}
+#mic{padding:15px 0;font-size:15px}
+h2.sec{display:flex;align-items:center;gap:7px}
+h2.sec:before{content:"";width:3px;height:11px;border-radius:2px;background:#3ddc84;opacity:.75}
+@media(max-width:430px){
+  .top h1{font-size:14px}
+  .daytype button{padding:5px 7px;font-size:11.5px}
+  .datebtn{padding:6px 7px;font-size:11px;letter-spacing:0}
+  .hero .kcal b{font-size:19px}
+}
 </style>
 </head>
 <body>
 <header>
-  <h2>饮食记账</h2>
-  <div>
-    <button id="toggleDay">训练日</button>
-    <span id="dateText">12-01 周二</span>
+  <div class="top">
+    <h1>饮食记账</h1>
+    <span class="sp"></span>
+    <div class="daytype" id="daytype">
+      <button data-t="train" class="on"><span>训练日</span></button>
+      <button data-t="rest"><span>休息日</span></button>
+    </div>
+    <button class="datebtn" id="datebtn"><span id="dateText">--</span></button>
+  </div>
+  <div class="tabs" id="tabs">
+    <button data-tab="home" class="on"><span>今日</span></button>
+    <button data-tab="plan"><span>方案</span></button>
+    <button data-tab="menu"><span>菜单</span></button>
+    <button data-tab="body"><span>身体</span></button>
+    <button data-tab="book"><span>历史</span></button>
+    <button data-tab="set"><span>设置</span></button>
   </div>
 </header>
 
-<div class="container" id="pageWrap"></div>
+<!-- ===== 视图：今日 ===== -->
+<section id="tab-home">
+  <div class="card" style="margin-top:13px">
+    <div class="hero">
+      <div class="ring">
+        <svg viewBox="0 0 36 36">
+          <circle cx="18" cy="18" r="15.5" fill="none" stroke="#0c120f" stroke-width="4.5"/>
+          <circle id="ringArc" cx="18" cy="18" r="15.5" fill="none" stroke="#3ddc84" stroke-width="4.5"
+            stroke-dasharray="97.4" stroke-dashoffset="97.4" stroke-linecap="round" transform="rotate(90 18 18)"/>
+        </svg>
+        <div class="ct"><span id="leftKcal">--</span><span>kcal 剩余</span></div>
+      </div>
+      <div class="kcal">
+        <div style="font-size:11.5px;color:var(--sub);margin-bottom:2px">今日已摄入</div>
+        <b id="eatKcal">0</b><span style="font-size:11.5px"> / <span id="goalKcal">--</span> kcal</span>
+        <div style="margin-top:7px;font-size:11.5px;line-height:1.7" id="calHint">说一句或点常用食材，就能看到剩余额度</div>
+      </div>
+    </div>
+    <div class="macros">
+      <div class="mrow">
+        <div class="top"><b style="color:var(--carb)"><span>碳水</span></b><span id="cTxt">--</span></div>
+        <div class="bar"><i id="cBar" style="background:var(--carb);width:0"></i></div>
+        <div class="nums"><span id="cSub">已摄入 0 g</span><span id="cLeft">剩余 -- g</span></div>
+      </div>
+      <div class="mrow">
+        <div class="top"><b style="color:var(--pro)"><span>蛋白</span></b><span id="pTxt">--</span></div>
+        <div class="bar"><i id="pBar" style="background:var(--pro);width:0"></i></div>
+        <div class="nums"><span id="pSub">已摄入 0 g</span><span id="pLeft">剩余 -- g</span></div>
+      </div>
+      <div class="mrow">
+        <div class="top"><b style="color:var(--fat)"><span>脂肪</span></b><span id="fTxt">--</span></div>
+        <div class="bar"><i id="fBar" style="background:var(--fat);width:0"></i></div>
+        <div class="nums"><span id="fSub">已摄入 0 g</span><span id="fLeft">剩余 -- g</span></div>
+      </div>
+    </div>
+  </div>
 
-<div class="tab-bar">
-  <div class="tab active" data-page="today">今日</div>
-  <div class="tab" data-page="plan">方案</div>
-  <div class="tab" data-page="menu">菜品菜单</div>
-  <div class="tab" data-page="body">身体</div>
-  <div class="tab" data-page="history">历史</div>
-  <div class="tab" data-page="setting">设置</div>
-</div>
+  <div class="card" style="padding:11px 13px;margin-top:9px">
+    <div style="display:flex;justify-content:space-between;align-items:baseline">
+      <span style="font-size:12.5px;color:var(--sub)">今日热量盈亏</span>
+      <b id="balTxt" style="font-size:14px">--</b>
+    </div>
+    <div style="font-size:11.5px;color:#61785f;margin-top:5px" id="balSub">--</div>
+  </div>
+
+  <div class="card ai" id="aiCard" style="margin-top:9px"></div>
+
+  <div class="voicewrap">
+    <button id="mic">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3a3 3 0 0 1 3 3v6a3 3 0 0 1-6 0V6a3 3 0 0 1 3-3z"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>
+      <span id="micLabel">说一句话记账</span>
+    </button>
+    <button id="speak">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M17 8a5 5 0 0 1 0 8"/></svg>
+      <span>播报</span>
+    </button>
+  </div>
+
+  <textarea id="txt" placeholder="也可以打字：燕麦50克 鸡蛋3个 米饭250克"></textarea>
+  <div class="addrow">
+    <button id="clear">清空</button>
+    <button id="add" class="primary">解析并记录</button>
+  </div>
+  <div class="hint" id="recHint"></div>
+
+  <h2 class="sec">常用，点一下直接加</h2>
+  <div class="chips" id="chips"></div>
+
+  <h2 class="sec">找食材（输入名字，点一下加）</h2>
+  <input id="q" placeholder="搜：虾仁 / 泡面 / 老豆腐…" autocomplete="off">
+  <div id="qlist"></div>
+
+  <h2 class="sec">今日记录</h2>
+  <div class="addrow" style="margin:0 0 8px">
+    <button id="copyPrev">照昨天/上次的吃</button>
+    <button id="copyPlan">复制今日简报给 AI</button>
+  </div>
+  <div id="menuWrap" class="hide" style="margin:0 0 8px">
+    <button id="menuAdd" style="width:100%;background:rgba(61,220,132,.1);border:1px solid rgba(61,220,132,.45);color:#8fe3b0;border-radius:12px;padding:10px;font-size:12.5px">记入今日食物清单（燕麦/鸡蛋/米饭/鸡排/鸭腿/蛋白粉/香蕉）</button>
+  </div>
+  <ul class="log" id="log"></ul>
+</section>
+
+<!-- ===== 视图：方案 ===== -->
+<section id="tab-plan" class="hide">
+  <h2 class="sec">当前剩余额度</h2>
+  <div class="card" id="planBudget" style="font-size:13px;line-height:1.9;color:var(--sub)"></div>
+
+  <h2 class="sec">按剩余额度生成晚餐方案</h2>
+  <div class="addrow">
+    <button id="genBtn" class="primary">生成 3 套方案</button>
+  </div>
+  <div class="hint">方案按「蛋白填满、碳水补齐、脂肪不超」算克重，带黄瓜搭配；单份最多 75g 蛋白 / 140g 碳水，剩下留加餐。点「用这个方案」直接记进今日记录。</div>
+  <div id="planList" style="margin-top:12px"></div>
+
+  <h2 class="sec">碳水 ↔ 蛋白 互换</h2>
+  <div class="swapcard">
+    <div class="line">
+      <span>从碳水里挪</span><input id="swapN" type="number" inputmode="decimal" value="60"><span>克 给蛋白</span>
+    </div>
+    <input type="range" id="swapRange" min="0" max="180" step="5" value="60">
+    <div class="out" id="swapOut"></div>
+    <div class="addrow" style="margin-top:10px"><button id="applySwap" class="primary">应用这次互换，按新额度排方案</button></div>
+    <div class="hint">规则是 1 : 1 等量互换：少吃 1 克碳水，蛋白目标就多 1 克，脂肪目标不变；下面的克重只是等效参考。</div>
+  </div>
+
+  <h2 class="sec">外食速查（点一下直接加）</h2>
+  <div id="outList" style="margin-bottom:14px"></div>
+
+  <h2 class="sec">等量替换速查</h2>
+  <div class="card" id="equivTable" style="font-size:12.5px;line-height:2"></div>
+</section>
+
+<!-- ===== 视图：菜品菜单 ===== -->
+<section id="tab-menu" class="hide">
+  <input id="menuQ" placeholder="搜：鸡胸 / 菠菜 / 橙子…" autocomplete="off" style="width:100%;margin-top:13px;background:var(--card2);border:1px solid var(--line);border-radius:12px;color:var(--text);padding:10px 12px;font-size:13.5px;font-family:inherit">
+  <div class="chips" id="menuCat" style="margin-top:10px"></div>
+  <div id="menuList" style="margin-top:10px"></div>
+</section>
+
+<!-- ===== 视图：食谱 ===== -->
+<section id="tab-book" class="hide">
+  <h2 class="sec">历史饮食记录</h2>
+  <div class="card" style="display:flex;gap:8px;align-items:center;margin-bottom:10px;padding:11px">
+    <input type="date" id="jumpDate" style="flex:1;background:var(--card2);border:1px solid var(--line);border-radius:10px;color:var(--text);padding:9px;font-size:13px;font-family:inherit">
+    <button id="jumpBtn" style="border:1px solid var(--line);background:var(--card2);color:var(--text);border-radius:10px;padding:9px 12px;font-size:13px">查看/补记</button>
+  </div>
+  <div class="hint" style="margin:-2px 0 10px">点开某天看当天明细＋评价；缺记的日子用上面日期选「查看/补记」切过去再补。</div>
+  <div id="dataList"></div>
+
+  <h2 class="sec">内置食谱模板（可一键记录）</h2>
+  <div class="daytype" id="presetKind" style="display:inline-flex;margin-bottom:10px">
+    <button data-k="normal"><span>常规食谱</span></button>
+    <button data-k="cheat"><span>欺骗餐</span></button>
+  </div>
+  <div id="presetList"></div>
+
+
+  <h2 class="sec">今日食谱（方案里点「存为今日食谱」）</h2>
+  <ul class="log" id="bookList"></ul>
+  <h2 class="sec">最近 7 天</h2>
+  <div id="history"></div>
+</section>
+
+
+<!-- ===== 视图：身体 ===== -->
+<section id="tab-body" class="hide">
+  <h2 class="sec">体重记录</h2>
+  <div class="card" style="padding:12px">
+    <div style="display:flex;gap:8px;align-items:center">
+      <input type="date" id="wDate" style="flex:1;background:var(--card2);border:1px solid var(--line);border-radius:10px;color:var(--text);padding:9px;font-size:13px;font-family:inherit">
+      <input id="wKg" type="number" inputmode="decimal" step="0.1" placeholder="体重 kg" style="width:96px;background:var(--card2);border:1px solid var(--line);border-radius:10px;color:var(--text);padding:9px;font-size:13px;font-family:inherit">
+      <button id="wAdd" class="primary" style="padding:9px 13px">记</button>
+    </div>
+    <div class="hint" style="margin:8px 0 0">建议早上空腹排空后称，一周至少记 3 次，周分析才准。</div>
+  </div>
+  <ul class="log" id="wList" style="margin-top:10px"></ul>
+
+  <h2 class="sec">今日消耗估算</h2>
+  <div class="card" id="burnCard"></div>
+
+  <h2 class="sec">本周智能分析（最近 7 天 vs 前 7 天）</h2>
+  <div id="weekly"></div>
+
+  <h2 class="sec">三天循环计划（A / B / C）</h2>
+  <div id="cycleAna"></div>
+  <div class="card" style="padding:12px;margin-top:10px">
+    <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+      <span style="font-size:12px;color:var(--sub)">循环起始日</span>
+      <input type="date" id="cycStart" style="background:var(--card2);border:1px solid var(--line);border-radius:9px;color:var(--text);padding:7px 9px;font-size:12.5px;font-family:inherit">
+      <span id="cycToday" style="font-size:12px;color:#a8e8c2"></span>
+      <span class="sp" style="flex:1"></span>
+      <button id="cycFill" style="background:var(--green);border:0;color:#06230f;font-weight:700;border-radius:9px;padding:7px 10px;font-size:12px">把今日循环填进记录</button>
+    </div>
+    <details class="fold"><summary>编辑三天的动作（动作 重量 组 次，一行一个）</summary>
+      <div style="margin-top:6px">
+        <div style="font-size:11.5px;color:#7ea48c;margin:6px 0 3px">A 日</div>
+        <textarea id="cycA" style="min-height:64px;width:100%;background:var(--card2);border:1px solid var(--line);border-radius:10px;color:var(--text);padding:9px;font-size:12.5px;font-family:inherit" placeholder="卧推 80 5 5&#10;上斜哑铃 30 3 10"></textarea>
+        <div style="font-size:11.5px;color:#7ea48c;margin:6px 0 3px">B 日</div>
+        <textarea id="cycB" style="min-height:64px;width:100%;background:var(--card2);border:1px solid var(--line);border-radius:10px;color:var(--text);padding:9px;font-size:12.5px;font-family:inherit"></textarea>
+        <div style="font-size:11.5px;color:#7ea48c;margin:6px 0 3px">C 日</div>
+        <textarea id="cycC" style="min-height:64px;width:100%;background:var(--card2);border:1px solid var(--line);border-radius:10px;color:var(--text);padding:9px;font-size:12.5px;font-family:inherit"></textarea>
+        <div class="addrow" style="margin-top:8px"><button id="cycSave" class="primary">保存循环</button></div>
+      </div>
+    </details>
+  </div>
+
+  <h2 class="sec">训练记录（动作 / 重量 / 组数 / 次数）</h2>
+  <div class="card" style="padding:12px">
+    <div class="chips" id="gymChips" style="margin:0 0 8px"></div>
+    <textarea id="gymTxt" placeholder="卧推 80 5 5｜深蹲 200 4 6" style="min-height:52px"></textarea>
+    <div class="addrow" style="margin-top:9px">
+      <button id="gymAdd" class="primary">加进今天</button>
+      <button id="gymMic">语音记训练</button>
+      <button id="gymClear">清空</button>
+    </div>
+    <div class="hint" id="gymHint">记录写到顶部当前日期（要在历史里点「查看/补记」切过去，就能补以前的训练）。</div>
+  </div>
+  <div id="gymList" style="margin-top:10px"></div>
+</section>
+
+<!-- ===== 视图：设置 ===== -->
+<section id="tab-set" class="hide">
+  <h2 class="sec">当前阶段</h2>
+  <div class="daytype" id="phaseSel" style="display:inline-flex;margin-top:2px">
+    <button data-p="p1"><span>100→90kg</span></button>
+    <button data-p="p2"><span>90→80kg</span></button>
+  </div>
+  <div class="hint">100→90kg：训练日 340/160/45，休息日 140/130/45<br>90→80kg：训练日 260/160/40，休息日 110/120/40</div>
+
+  <h2 class="sec">身体参数（算热量消耗用）</h2>
+  <div class="setgrid">
+    <label><span>体重 kg</span><input id="bW" type="number" inputmode="decimal"></label>
+    <label><span>身高 cm</span><input id="bH" type="number" inputmode="decimal"></label>
+    <label><span>年龄</span><input id="bA" type="number" inputmode="numeric"></label>
+  </div>
+  <div class="setgrid" style="margin-top:8px">
+    <label><span>休息日系数</span><input id="bFR" type="number" inputmode="decimal" step="0.05"></label>
+    <label><span>训练日系数</span><input id="bFT" type="number" inputmode="decimal" step="0.05"></label>
+    <label><span>基础代谢</span><input id="bBmr" type="number" readonly></label>
+  </div>
+  <div class="setgrid" style="margin-top:8px">
+    <label><span>有氧类型</span>
+      <select id="bAero" style="background:var(--card2);border:1px solid var(--line);border-radius:10px;color:var(--text);padding:10px;font-size:15px;font-weight:600;width:100%;font-family:inherit">
+        <option>爬楼机</option><option>快走</option><option>慢跑</option><option>椭圆机</option>
+      </select>
+    </label>
+    <label><span>有氧时长(分)</span><input id="bAeroMin" type="number" inputmode="numeric" step="5"></label>
+    <label><span>当前有氧消耗</span><input id="bAeroKcal" type="number" readonly></label>
+  </div>
+  <div class="hint">BMR 用 Mifflin-St Jeor：10×体重 + 6.25×身高 − 5×年龄 + 5。系数 1.3 约等于久坐+日常活动，1.5 约等于力量训练 1 小时；训练日自动叠加这笔有氧消耗，休息日不计。</div>
+
+  <h2 class="sec">力量基准（做组重量，用来算强度）</h2>
+  <div class="setgrid">
+    <label><span>卧推 kg</span><input id="sB" type="number" inputmode="decimal"></label>
+    <label><span>高位下拉 kg</span><input id="sP" type="number" inputmode="decimal"></label>
+    <label><span>器械深蹲 kg</span><input id="sS" type="number" inputmode="decimal"></label>
+  </div>
+  <div class="setgrid" style="margin-top:8px">
+    <label><span>对应次数</span><input id="sR" type="number" inputmode="numeric"></label>
+    <label><span>参考体重 kg</span><input id="sBW" type="number" readonly></label>
+    <label><span>卧推占体重</span><input id="sBR" type="number" readonly></label>
+  </div>
+  <div class="hint" id="strOut"></div>
+
+  <h2 class="sec">目标（g/天）</h2>
+  <div class="setgrid">
+    <label><span>碳水</span><input id="gC" type="number" inputmode="decimal"></label>
+    <label><span>蛋白</span><input id="gP" type="number" inputmode="decimal"></label>
+    <label><span>脂肪</span><input id="gF" type="number" inputmode="decimal"></label>
+  </div>
+  <div class="hint" id="restHint"></div>
+  <details class="fold" style="margin-top:10px"><summary>食材数据与换算口径</summary>
+  <div class="hint" style="margin-top:4px">鸡蛋、米饭、鸡胸、虾仁、香蕉、苹果按食物成分表；燕麦、鸡排、鸭腿、蛋白粉、黑巧、牛奶按包装标签（牛奶碳水 5 g/100ml，不叠加糖）；蔬菜按水煮（不加油）、肉类按简单腌制少油炒（每 100 g 含约 5 g 油）、虾仁按水煮；外食按常见份量估算。单位换算：1个鸡蛋 60g、1根香蕉 120g、1个苹果 180g、1碗米饭 250g、1片黑巧 5g、1勺蛋白粉 30g、1块鸡排 100g、1块老豆腐 200g。</div>
+  </details>
+  <div class="addrow" style="margin-top:12px">
+    <button id="export">导出备份</button>
+    <button id="reset" class="danger">清空全部</button>
+  </div>
+</section>
+
+<div class="toast" id="toast"></div>
 
 <script>
-// ========== 基础配置 ==========
-const SETTING_KEY = "fit_setting";
-const FOOD_KEY = "fit_foods";
-const TRAIN_KEY = "fit_train";
-const WEIGHT_KEY = "fit_weight";
-const BMR_BASE = 10 * 100 + 6.25 * 185 - 5 * 21 + 5;
-let setting = JSON.parse(localStorage.getItem(SETTING_KEY) || `{
-  "isTrainDay":true,
-  "carbGoal":150,
-  "protGoal":150,
-  "fatGoal":50,
-  "aeroType":"爬楼机"
-}`);
-
-// 食材库：蔬菜归零、肉类炒制、虾仁水煮、快餐
-const foodLib = [
-  {name:"菠菜",cat:"veg",c:0,p:0,f:0,note:"水煮绿叶菜"},
-  {name:"生菜",cat:"veg",c:0,p:0,f:0,note:"水煮绿叶菜"},
-  {name:"油麦菜",cat:"veg",c:0,p:0,f:0,note:"水煮绿叶菜"},
-  {name:"小白菜",cat:"veg",c:0,p:0,f:0,note:"水煮绿叶菜"},
-  {name:"青菜",cat:"veg",c:0,p:0,f:0,alias:["青菜"],note:"映射小白菜"},
-  {name:"大白菜",cat:"veg",c:0,p:0,f:0,note:"水煮绿叶菜"},
-  {name:"紫甘蓝",cat:"veg",c:0,p:0,f:0,note:"水煮绿叶菜"},
-  {name:"韭菜",cat:"veg",c:0,p:0,f:0,note:"水煮绿叶菜"},
-  {name:"西兰花",cat:"veg",c:4.6,p:2.4,f:0.4},
-  {name:"炒鸡胸肉",cat:"meat",c:1,p:19.4,f:9.5},
-  {name:"水煮虾仁",cat:"sea",c:0,p:18,f:0.8},
-  {name:"香蕉",cat:"fruit",c:22.8,p:1.1,f:0.3},
-  {name:"熟白米饭",cat:"staple",c:28,p:2.6,f:0.3},
-  {name:"鸡蛋",cat:"egg",c:1,p:13,f:10},
-  {name:"蛋白粉",cat:"supp",c:3,p:80,f:2},
-  // 快餐
-  {name:"塔斯汀香辣鸡腿汉堡",cat:"fast",c:52,p:26,f:22},
-  {name:"华莱士香辣鸡腿堡",cat:"fast",c:46,p:23,f:21},
-  {name:"临榆招牌炸鸡腿",cat:"fast",c:8,p:18,f:14},
+/* ================= 食材库 ================= */
+const FOODS = [
+  {name:'全脂牛奶', al:['全脂牛奶','全脂奶','牛奶'], c:5, p:3, f:4, unit:{'ml':1,'毫升':1,'杯':250,'克':1,'g':1}, role:'protein', tag:'奶'},
+  {name:'脱脂牛奶', al:['脱脂牛奶','脱脂奶'], c:5, p:3, f:0.3, unit:{'ml':1,'毫升':1,'杯':250,'克':1,'g':1}, role:'protein', tag:'奶'},
+  {name:'燕麦（干）', al:['燕麦','麦片'], c:70, p:14, f:2.5, unit:{'克':1,'g':1}, role:'carb', tag:'燕麦', cap:150},
+  {name:'鸡蛋（全蛋）', al:['鸡蛋','全蛋','蛋'], c:1, p:13.3, f:8.8, unit:{'个':60,'只':60,'克':1,'g':1}, def:60, role:'protein', tag:'蛋', cap:120},
+  {name:'蛋清', al:['蛋清','蛋白液'], c:0.8, p:11.6, f:0.1, unit:{'个':36,'只':36,'克':1,'g':1}, def:36, role:'protein', tag:'蛋清'},
+  {name:'熟白米饭', al:['米饭','白米饭','饭'], c:26, p:3, f:0.3, unit:{'碗':250,'克':1,'g':1}, def:250, role:'carb', tag:'米饭', cap:400},
+  {name:'生鸡胸肉', al:['鸡胸肉','鸡胸'], c:0, p:19.4, f:5, unit:{'克':1,'g':1,'块':180}, def:100, role:'protein', tag:'鸡胸（生）', cap:250},
+  {name:'鲜虾仁', al:['水煮虾仁','白灼虾','虾仁','虾'], c:0, p:18, f:0.8, unit:{'克':1,'g':1,'只':15}, def:100, role:'protein', tag:'虾（水煮）', cap:400},
+  {name:'鸡排（皇家小虎）', al:['鸡排'], c:9, p:15, f:1, unit:{'块':100,'片':100,'克':1,'g':1}, def:100, role:'protein', tag:'鸡排', cap:200},
+  {name:'去皮鸭腿', al:['鸭腿','鸭肉'], c:4, p:26, f:7, unit:{'只':90,'个':90,'克':1,'g':1}, def:90, role:'protein', tag:'鸭腿', cap:180},
+  {name:'蛋白粉', al:['蛋白粉','蛋白粉冲剂'], c:5, p:75, f:5, unit:{'勺':30,'克':1,'g':1}, def:30, role:'protein', tag:'蛋白粉'},
+  {name:'香蕉', al:['香蕉'], c:20, p:1.1, f:0.3, unit:{'根':120,'个':120,'克':1,'g':1}, def:120, role:'carb', tag:'水果', cap:240},
+  {name:'苹果', al:['苹果'], c:14, p:0.3, f:0.2, unit:{'个':180,'克':1,'g':1}, def:180, role:'carb', tag:'水果', cap:360},
+  {name:'橙子', al:['橙子','脐橙','甜橙'], c:11.0, p:0.8, f:0.2, unit:{'个':200,'克':1,'g':1}, def:200, role:'carb', tag:'水果', cap:300},
+  {name:'橘子', al:['橘子','桔子','柑橘','蜜桔'], c:11.9, p:0.7, f:0.2, unit:{'个':120,'克':1,'g':1}, def:120, role:'carb', tag:'水果', cap:300},
+  {name:'梨', al:['梨','雪梨','鸭梨'], c:13.1, p:0.3, f:0.2, unit:{'个':200,'克':1,'g':1}, def:200, role:'carb', tag:'水果', cap:400},
+  {name:'葡萄', al:['葡萄','提子'], c:10.3, p:0.5, f:0.2, unit:{'串':300,'克':1,'g':1}, def:300, role:'carb', tag:'水果', cap:300},
+  {name:'西瓜', al:['西瓜'], c:6.8, p:0.6, f:0.1, unit:{'份':300,'克':1,'g':1}, def:300, role:'carb', tag:'水果', cap:500},
+  {name:'桃子', al:['桃子','桃','水蜜桃'], c:10.9, p:0.9, f:0.1, unit:{'个':180,'克':1,'g':1}, def:180, role:'carb', tag:'水果', cap:300},
+  {name:'草莓', al:['草莓'], c:7.1, p:1.0, f:0.2, unit:{'份':200,'克':1,'g':1}, def:200, role:'carb', tag:'水果', cap:300},
+  {name:'蓝莓', al:['蓝莓'], c:14.5, p:0.7, f:0.3, unit:{'份':100,'克':1,'g':1}, def:100, role:'fat', tag:'水果（高脂）', cap:200},
+  {name:'猕猴桃', al:['猕猴桃','奇异果'], c:14.5, p:0.8, f:0.6, unit:{'个':100,'克':1,'g':1}, def:100, role:'carb', tag:'水果', cap:300},
+  {name:'火龙果', al:['火龙果'], c:13.3, p:1.1, f:0.2, unit:{'个':350,'克':1,'g':1}, def:350, role:'carb', tag:'水果', cap:300},
+  {name:'芒果', al:['芒果'], c:15.0, p:0.6, f:0.2, unit:{'个':200,'克':1,'g':1}, def:200, role:'carb', tag:'水果', cap:250},
+  {name:'菠萝', al:['菠萝','凤梨'], c:10.8, p:0.5, f:0.1, unit:{'份':200,'克':1,'g':1}, def:200, role:'carb', tag:'水果', cap:300},
+  {name:'哈密瓜', al:['哈密瓜','甜瓜'], c:7.9, p:0.5, f:0.1, unit:{'份':300,'克':1,'g':1}, def:300, role:'carb', tag:'水果', cap:400},
+  {name:'圣女果', al:['圣女果','小番茄','千禧果'], c:5.8, p:0.9, f:0.2, unit:{'份':150,'克':1,'g':1}, def:150, role:'carb', tag:'水果', cap:300},
+  {name:'柚子', al:['柚子','西柚'], c:9.5, p:0.8, f:0.2, unit:{'份':200,'克':1,'g':1}, def:200, role:'carb', tag:'水果', cap:300},
+  {name:'樱桃', al:['樱桃','车厘子'], c:12.0, p:1.1, f:0.2, unit:{'份':100,'克':1,'g':1}, def:100, role:'fat', tag:'水果（高脂）', cap:200},
+  {name:'荔枝', al:['荔枝'], c:16.6, p:0.9, f:0.2, unit:{'份':150,'克':1,'g':1}, def:150, role:'fat', tag:'水果（高脂）', cap:200},
+  {name:'榴莲', al:['榴莲'], c:28.3, p:2.6, f:3.3, unit:{'份':100,'克':1,'g':1}, def:100, role:'fat', tag:'水果（高脂）', cap:150},
+  {name:'牛油果', al:['牛油果','鳄梨'], c:8.6, p:2.0, f:15.3, unit:{'个':150,'克':1,'g':1}, def:150, role:'fat', tag:'水果（高脂）', cap:200},
+  {name:'100%黑巧', al:['黑巧','巧克力'], c:6, p:8, f:52, unit:{'片':5,'块':5,'克':1,'g':1}, def:5, role:'fat', tag:'脂肪'},
+  {name:'黄瓜', al:['黄瓜'], c:2.9, p:0.8, f:0.2, unit:{'根':200,'个':200,'克':1,'g':1}, def:200, role:'veg', tag:'蔬菜'},
+  {name:'西兰花', al:['西兰花','西蓝花'], c:4.3, p:4.1, f:0.6, unit:{'克':1,'g':1,'朵':120}, def:100, role:'veg', tag:'蔬菜'},
+  {name:'番茄', al:['番茄','西红柿'], c:3.5, p:0.9, f:0.2, unit:{'个':150,'克':1,'g':1}, def:150, role:'veg', tag:'蔬菜'},
+  {name:'红薯（蒸）', al:['红薯','地瓜'], c:20, p:1.1, f:0.2, unit:{'个':200,'克':1,'g':1}, def:200, role:'carb', tag:'红薯', cap:300},
+  {name:'老豆腐', al:['老豆腐','北豆腐','卤水豆腐','豆腐'], c:3, p:14, f:8, unit:{'块':200,'克':1,'g':1}, def:100, role:'protein', tag:'豆腐', cap:300},
+  {name:'全麦面包', al:['全麦面包','全麦吐司','面包'], c:43, p:9, f:4, unit:{'片':40,'克':1,'g':1}, def:40, role:'carb', tag:'面包', cap:200},
+  {name:'烹调油', al:['烹调油','食用油','橄榄油'], c:0, p:0, f:100, unit:{'克':1,'g':1,'勺':10}, def:10, role:'fat', tag:'油脂'},
+  {name:'菠菜', al:['菠菜','菠菜叶'], c:0, p:0, f:0, unit:{'份':100,'克':1,'g':1}, def:100, role:'veg', tag:'蔬菜（水煮）'},
+  {name:'生菜', al:['生菜','球形生菜'], c:0, p:0, f:0, unit:{'份':100,'克':1,'g':1}, def:100, role:'veg', tag:'蔬菜（水煮）'},
+  {name:'大白菜', al:['大白菜','白菜'], c:0, p:0, f:0, unit:{'份':100,'克':1,'g':1}, def:100, role:'veg', tag:'蔬菜（水煮）'},
+  {name:'小白菜', al:['小白菜','青菜','小油菜'], c:0, p:0, f:0, unit:{'份':100,'克':1,'g':1}, def:100, role:'veg', tag:'蔬菜（水煮）'},
+  {name:'油麦菜', al:['油麦菜','莜麦菜'], c:0, p:0, f:0, unit:{'份':100,'克':1,'g':1}, def:100, role:'veg', tag:'蔬菜（水煮）'},
+  {name:'芹菜', al:['芹菜','西芹'], c:3.3, p:1.2, f:0.2, unit:{'份':100,'克':1,'g':1}, def:100, role:'veg', tag:'蔬菜（水煮）'},
+  {name:'胡萝卜', al:['胡萝卜','红萝卜'], c:8.8, p:1.0, f:0.2, unit:{'根':150,'克':1,'g':1}, def:150, role:'veg', tag:'蔬菜（水煮）'},
+  {name:'白萝卜', al:['白萝卜','萝卜'], c:4.0, p:0.9, f:0.1, unit:{'份':150,'克':1,'g':1}, def:150, role:'veg', tag:'蔬菜（水煮）'},
+  {name:'冬瓜', al:['冬瓜'], c:2.6, p:0.4, f:0.2, unit:{'份':150,'克':1,'g':1}, def:150, role:'veg', tag:'蔬菜（水煮）'},
+  {name:'丝瓜', al:['丝瓜'], c:3.6, p:1.0, f:0.2, unit:{'根':200,'克':1,'g':1}, def:200, role:'veg', tag:'蔬菜（水煮）'},
+  {name:'西葫芦', al:['西葫芦','角瓜'], c:3.8, p:0.8, f:0.2, unit:{'根':200,'克':1,'g':1}, def:200, role:'veg', tag:'蔬菜（水煮）'},
+  {name:'茄子', al:['茄子'], c:4.9, p:1.1, f:0.2, unit:{'个':200,'克':1,'g':1}, def:200, role:'veg', tag:'蔬菜（水煮）'},
+  {name:'青椒', al:['青椒','尖椒','甜椒'], c:5.4, p:1.0, f:0.2, unit:{'个':100,'克':1,'g':1}, def:100, role:'veg', tag:'蔬菜（水煮）'},
+  {name:'洋葱', al:['洋葱','圆葱'], c:9.0, p:1.1, f:0.2, unit:{'个':150,'克':1,'g':1}, def:150, role:'veg', tag:'蔬菜（水煮）'},
+  {name:'韭菜', al:['韭菜'], c:0, p:0, f:0, unit:{'份':100,'克':1,'g':1}, def:100, role:'veg', tag:'蔬菜（水煮）'},
+  {name:'四季豆', al:['四季豆','豆角','豇豆'], c:6.7, p:2.0, f:0.4, unit:{'份':120,'克':1,'g':1}, def:120, role:'veg', tag:'蔬菜（水煮）'},
+  {name:'绿豆芽', al:['豆芽','绿豆芽'], c:2.9, p:2.1, f:0.1, unit:{'份':150,'克':1,'g':1}, def:150, role:'veg', tag:'蔬菜（水煮）'},
+  {name:'平菇', al:['平菇','蘑菇'], c:4.6, p:1.9, f:0.2, unit:{'份':150,'克':1,'g':1}, def:150, role:'veg', tag:'蔬菜（水煮）'},
+  {name:'香菇', al:['香菇','冬菇'], c:5.2, p:2.2, f:0.3, unit:{'朵':30,'克':1,'g':1}, def:30, role:'veg', tag:'蔬菜（水煮）'},
+  {name:'金针菇', al:['金针菇'], c:6.0, p:2.4, f:0.4, unit:{'份':150,'克':1,'g':1}, def:150, role:'veg', tag:'蔬菜（水煮）'},
+  {name:'黑木耳', al:['木耳','黑木耳'], c:6.0, p:1.5, f:0.2, unit:{'份':100,'克':1,'g':1}, def:100, role:'veg', tag:'蔬菜（水煮）'},
+  {name:'海带', al:['海带','海带丝'], c:2.1, p:1.2, f:0.1, unit:{'份':150,'克':1,'g':1}, def:150, role:'veg', tag:'蔬菜（水煮）'},
+  {name:'芦笋', al:['芦笋'], c:4.9, p:1.4, f:0.1, unit:{'份':120,'克':1,'g':1}, def:120, role:'veg', tag:'蔬菜（水煮）'},
+  {name:'秋葵', al:['秋葵'], c:7.1, p:1.9, f:0.2, unit:{'根':30,'克':1,'g':1}, def:30, role:'veg', tag:'蔬菜（水煮）'},
+  {name:'莲藕', al:['莲藕','藕'], c:16.4, p:1.9, f:0.2, unit:{'份':150,'克':1,'g':1}, def:150, role:'veg', tag:'蔬菜（水煮）'},
+  {name:'山药', al:['山药','淮山'], c:12.4, p:1.9, f:0.2, unit:{'份':150,'克':1,'g':1}, def:150, role:'veg', tag:'蔬菜（水煮）'},
+  {name:'土豆', al:['土豆','马铃薯'], c:17.2, p:2.0, f:0.2, unit:{'个':200,'克':1,'g':1}, def:200, role:'veg', tag:'蔬菜（水煮）'},
+  {name:'玉米', al:['玉米','甜玉米'], c:22.8, p:4.0, f:1.2, unit:{'根':200,'克':1,'g':1}, def:200, role:'veg', tag:'蔬菜（水煮）'},
+  {name:'南瓜', al:['南瓜'], c:5.3, p:0.7, f:0.1, unit:{'份':200,'克':1,'g':1}, def:200, role:'veg', tag:'蔬菜（水煮）'},
+  {name:'紫甘蓝', al:['紫甘蓝','甘蓝'], c:0, p:0, f:0, unit:{'份':100,'克':1,'g':1}, def:100, role:'veg', tag:'蔬菜（水煮）'},
+  {name:'苦瓜', al:['苦瓜'], c:3.5, p:1.0, f:0.1, unit:{'根':200,'克':1,'g':1}, def:200, role:'veg', tag:'蔬菜（水煮）'},
+  {name:'莴笋', al:['莴笋','青笋'], c:2.8, p:1.0, f:0.1, unit:{'根':200,'克':1,'g':1}, def:200, role:'veg', tag:'蔬菜（水煮）'},
+  {name:'豌豆', al:['豌豆','青豆'], c:14.0, p:5.4, f:0.6, unit:{'份':100,'克':1,'g':1}, def:100, role:'veg', tag:'蔬菜（水煮）'},
+  {name:'蒜苔', al:['蒜苔','蒜薹'], c:15.0, p:2.0, f:0.5, unit:{'份':120,'克':1,'g':1}, def:120, role:'veg', tag:'蔬菜（水煮）'},
+  {name:'花菜', al:['花菜','菜花','花椰菜'], c:4.6, p:2.4, f:0.4, unit:{'份':150,'克':1,'g':1}, def:150, role:'veg', tag:'蔬菜（水煮）'},
+  {name:'炒鸡胸肉', al:['炒鸡胸肉','炒鸡胸'], c:1, p:19.4, f:9.5, unit:{'份':150,'克':1,'g':1}, def:150, role:'protein', tag:'肉（少油炒）', cap:250},
+  {name:'炒鸡腿肉', al:['炒鸡腿肉','炒鸡腿','鸡腿肉'], c:1, p:16.6, f:12.0, unit:{'份':150,'克':1,'g':1}, def:150, role:'protein', tag:'肉（少油炒）', cap:250},
+  {name:'炒瘦猪肉', al:['炒猪肉','炒里脊','里脊肉','瘦猪肉'], c:1, p:20.2, f:11.0, unit:{'份':120,'克':1,'g':1}, def:120, role:'protein', tag:'肉（少油炒）', cap:250},
+  {name:'炒五花肉', al:['炒五花肉'], c:3, p:13.2, f:42.0, unit:{'份':100,'克':1,'g':1}, def:100, role:'protein', tag:'肉（少油炒）', cap:250},
+  {name:'炒牛肉', al:['炒牛肉','瘦牛肉','牛里脊'], c:3, p:20.2, f:9.0, unit:{'份':120,'克':1,'g':1}, def:120, role:'protein', tag:'肉（少油炒）', cap:250},
+  {name:'炒羊肉', al:['炒羊肉','羊肉'], c:2, p:20.0, f:9.0, unit:{'份':120,'克':1,'g':1}, def:120, role:'protein', tag:'肉（少油炒）', cap:250},
+  {name:'清蒸鲈鱼', al:['清蒸鲈鱼','鲈鱼'], c:0, p:18.6, f:3.4, unit:{'条':300,'克':1,'g':1}, def:300, role:'protein', tag:'鱼（清蒸）', cap:250},
+  {name:'香煎龙利鱼', al:['龙利鱼','巴沙鱼','煎龙利鱼'], c:1, p:17.0, f:6.5, unit:{'份':150,'克':1,'g':1}, def:150, role:'protein', tag:'鱼（少油煎）', cap:250},
+  {name:'酱牛肉', al:['酱牛肉'], c:3, p:28.0, f:5.0, unit:{'份':100,'克':1,'g':1}, def:100, role:'protein', tag:'酱牛肉', cap:250},
+  {name:'牛肉汉堡', al:['汉堡','牛肉汉堡'], c:27, p:13, f:12, unit:{'个':220,'克':1,'g':1}, def:220, role:'cheat', tag:'欺骗餐'},
+  {name:'炸薯条', al:['薯条','炸薯条'], c:41, p:3.4, f:15, unit:{'份':100,'克':1,'g':1}, def:100, role:'cheat', tag:'欺骗餐'},
+  {name:'可乐', al:['可乐','汽水'], c:10.6, p:0, f:0, unit:{'毫升':1,'ml':1,'罐':330,'克':1}, def:330, role:'cheat', tag:'欺骗餐'},
+  {name:'馒头', al:['馒头'], c:47, p:7, f:1.1, unit:{'个':100,'克':1,'g':1}, def:100, role:'carb', tag:'馒头', cap:250},
+  {name:'红烧五花肉', al:['红烧肉','五花肉'], c:2, p:14, f:30, unit:{'克':1,'g':1,'份':80}, def:80, role:'cheat', tag:'欺骗餐'},
+    {name:'珍珠奶茶', al:['奶茶','珍珠奶茶'], c:12, p:1, f:3, unit:{'杯':300,'毫升':1,'ml':1}, def:300, role:'cheat', tag:'欺骗餐'},
+  {name:'泡面（含调料）', al:['泡面','方便面','泡麵'], c:60, p:9, f:17, unit:{'包':100,'袋':100,'桶':100,'克':1,'g':1}, def:100, role:'out', tag:'外食'},
+  {name:'馄饨（饭店）', al:['馄饨','云吞','抄手'], c:22, p:7, f:6, unit:{'碗':250,'个':18,'克':1,'g':1}, def:250, role:'out', tag:'外食'},
+  {name:'饺子（猪肉馅）', al:['饺子','水饺'], c:25, p:8, f:8, unit:{'个':20,'盘':250,'克':1,'g':1}, def:20, role:'out', tag:'外食'},
+  {name:'兰州拉面', al:['拉面','兰州拉面','牛肉面'], c:26, p:4, f:3, unit:{'碗':500,'克':1,'g':1}, def:500, role:'out', tag:'外食'},
+  {name:'蛋炒饭', al:['炒饭','蛋炒饭'], c:30, p:6, f:7, unit:{'份':350,'克':1,'g':1}, def:350, role:'out', tag:'外食'},
+  {name:'肉包', al:['包子','肉包'], c:28, p:8, f:7, unit:{'个':100,'克':1,'g':1}, def:100, role:'out', tag:'外食'},
+  {name:'麻辣烫（不带汤）', al:['麻辣烫'], c:8, p:6, f:8, unit:{'份':300,'克':1,'g':1}, def:300, role:'out', tag:'外食'},
+  {name:'煎饼果子', al:['煎饼','煎饼果子'], c:35, p:9, f:12, unit:{'个':200,'克':1,'g':1}, def:200, role:'out', tag:'外食'},
+  {name:'炸鸡腿', al:['炸鸡','鸡腿'], c:12, p:22, f:14, unit:{'个':120,'克':1,'g':1}, def:120, role:'out', tag:'外食'},
+  {name:'油条', al:['油条'], c:51, p:7, f:17, unit:{'根':60,'克':1,'g':1}, def:60, role:'out', tag:'外食'},
+  // 塔斯汀
+  {name:'香辣鸡腿中国汉堡', al:['塔斯汀','香辣鸡腿汉堡','鸡腿中国汉堡'], c:52, p:26, f:22, unit:{'个':200,'克':1,'g':1}, def:200, role:'out', tag:'塔斯汀'},
+  {name:'板烧凤梨中国汉堡', al:['塔斯汀','板烧凤梨','凤梨汉堡'], c:54, p:24, f:23, unit:{'个':200,'克':1,'g':1}, def:200, role:'out', tag:'塔斯汀'},
+  {name:'北京烤鸭中国汉堡', al:['塔斯汀','烤鸭汉堡','北京烤鸭汉堡'], c:48, p:22, f:18, unit:{'个':200,'克':1,'g':1}, def:200, role:'out', tag:'塔斯汀'},
+  {name:'香辣鸡翅（一对）', al:['塔斯汀鸡翅','香辣鸡翅'], c:6, p:14, f:10, unit:{'对':90,'只':45,'克':1,'g':1}, def:90, role:'out', tag:'塔斯汀'},
+  {name:'塔斯汀鸡块（5块）', al:['塔斯汀鸡块','鸡块5块'], c:18, p:12, f:11, unit:{'份':120,'块':24,'克':1,'g':1}, def:120, role:'out', tag:'塔斯汀'},
+  // 华莱士
+  {name:'华莱士香辣鸡腿堡', al:['华莱士','香辣鸡腿堡'], c:46, p:23, f:21, unit:{'个':180,'克':1,'g':1}, def:180, role:'out', tag:'华莱士'},
+  {name:'牛气冲天堡', al:['华莱士','牛气堡','牛肉堡'], c:44, p:25, f:20, unit:{'个':180,'克':1,'g':1}, def:180, role:'out', tag:'华莱士'},
+  {name:'华莱士香酥炸鸡腿', al:['香酥炸鸡腿','炸鸡腿华莱士'], c:12, p:20, f:24, unit:{'个':130,'克':1,'g':1}, def:130, role:'out', tag:'华莱士'},
+  {name:'华莱士中份薯条', al:['华莱士','中薯','华莱士薯条'], c:40, p:4, f:15, unit:{'份':120,'克':1,'g':1}, def:120, role:'out', tag:'华莱士'},
+  {name:'鸡米花（小份）', al:['华莱士','鸡米花'], c:22, p:13, f:16, unit:{'份':100,'克':1,'g':1}, def:100, role:'out', tag:'华莱士'},
+  // 临榆炸鸡腿
+  {name:'招牌黄金炸鸡腿', al:['临榆','黄金炸鸡腿','临榆鸡腿'], c:8, p:18, f:14, unit:{'支':100,'个':100,'克':1,'g':1}, def:100, role:'out', tag:'临榆炸鸡腿'},
+  {name:'脆皮手枪腿', al:['临榆','手枪腿'], c:14, p:36, f:32, unit:{'个':180,'克':1,'g':1}, def:180, role:'out', tag:'临榆炸鸡腿'},
+  {name:'黄金鸡翅中', al:['临榆','鸡翅中'], c:3, p:8, f:6, unit:{'个':40,'克':1,'g':1}, def:40, role:'out', tag:'临榆炸鸡腿'},
+  {name:'爆浆鸡排', al:['临榆','爆浆鸡排'], c:12, p:14, f:7, unit:{'份':120,'克':1,'g':1}, def:120, role:'out', tag:'临榆炸鸡腿'},
+  {name:'鸡叉骨', al:['临榆','鸡叉骨'], c:15, p:16, f:18, unit:{'份':150,'克':1,'g':1}, def:150, role:'out', tag:'临榆炸鸡腿'}
 ];
 
-// 训练循环模板
-const cycleTemplate = {
-  A:[
-    {name:"卧推",w:77.5,g:5,r:5},
-    {name:"上斜哑铃",w:30,g:3,r:8},
-  ],
-  B:[
-    {name:"高位下拉",w:90,g:4,r:8},
-    {name:"杠铃划船",w:75,g:4,r:8},
-  ],
-  C:[
-    {name:"器械深蹲",w:200,g:3,r:8},
-    {name:"罗马尼亚硬拉",w:105,g:3,r:8},
-  ]
+const KEY='diet-tracker-v1';
+const PHASES={
+  p1:{name:'100→90kg', short:'100→90', train:{c:340,p:160,f:45}, rest:{c:140,p:130,f:45}},
+  p2:{name:'90→80kg', short:'90→80', train:{c:260,p:160,f:40}, rest:{c:110,p:120,f:40}}
+};
+const DEFAULT_GOALS={p1:JSON.parse(JSON.stringify(PHASES.p1)),p2:JSON.parse(JSON.stringify(PHASES.p2))};
+// 剥掉 name/short，只留数字
+Object.keys(DEFAULT_GOALS).forEach(k=>{
+  DEFAULT_GOALS[k]={train:DEFAULT_GOALS[k].train,rest:DEFAULT_GOALS[k].rest};
+});
+/* ================= 内置食谱模板 ================= */
+const PRESETS=[
+  {
+    name:'A · 训练日 家常版', kind:'normal', phase:'p2', day:'train',
+    tag:'燕麦+虾仁+鸡胸，主食分三顿吃，脂肪靠烹调油控制',
+    meals:[
+      {meal:'早餐', items:[['燕麦（干）',50],['脱脂牛奶',250],['鸡蛋（全蛋）',120]]},
+      {meal:'午餐', items:[['熟白米饭',300],['鲜虾仁',200],['西兰花',200],['烹调油',5]]},
+      {meal:'加餐', items:[['蛋白粉',50],['香蕉',120]]},
+      {meal:'晚餐', items:[['熟白米饭',350],['生鸡胸肉',150],['黄瓜',200],['烹调油',5]]}
+    ]
+  },
+  {
+    name:'B · 训练日 便携版', kind:'normal', phase:'p2', day:'train',
+    tag:'全麦面包+即食鸡排，外出/赶时间也能凑齐',
+    meals:[
+      {meal:'早餐', items:[['全麦面包',100],['脱脂牛奶',250],['鸡蛋（全蛋）',60]]},
+      {meal:'午餐', items:[['熟白米饭',250],['鸡排（皇家小虎）',200],['番茄',200]]},
+      {meal:'加餐', items:[['蛋白粉',40],['香蕉',120]]},
+      {meal:'晚餐', items:[['熟白米饭',300],['鲜虾仁',150],['西兰花',300],['生鸡胸肉',100],['烹调油',12]]}
+    ]
+  },
+  {
+    name:'C · 休息日 低碳版', kind:'normal', phase:'p2', day:'rest',
+    tag:'豆腐+虾仁撑蛋白，红薯当主碳水，适合不训练的日子',
+    meals:[
+      {meal:'早餐', items:[['鸡蛋（全蛋）',120],['全麦面包',60],['脱脂牛奶',200]]},
+      {meal:'午餐', items:[['老豆腐',200],['西兰花',200],['番茄',150],['烹调油',5]]},
+      {meal:'加餐', items:[['蛋白粉',30],['苹果',150]]},
+      {meal:'晚餐', items:[['鲜虾仁',200],['红薯（蒸）',150],['黄瓜',200],['烹调油',3]]}
+    ]
+  },
+  {
+    name:'D · 休息日 欺骗餐（外卖版）', kind:'cheat', phase:'p2', day:'rest',
+    tag:'一顿真放开的汉堡薯条，早晚用蛋白补齐，整天热量仍控制在 1700 左右',
+    meals:[
+      {meal:'早餐', items:[['蛋白粉',30],['脱脂牛奶',250],['鸡蛋（全蛋）',60]]},
+      {meal:'午餐·欺骗餐', items:[['牛肉汉堡',220],['炸薯条',100],['可乐',330]]},
+      {meal:'晚餐', items:[['鲜虾仁',200],['西兰花',300],['熟白米饭',100]]}
+    ]
+  },
+  {
+    name:'E · 休息日 欺骗餐（自制版）', kind:'cheat', phase:'p2', day:'rest',
+    tag:'馒头配红烧肉，碳水高但油可控，比外卖少一些反式脂肪',
+    meals:[
+      {meal:'早餐', items:[['鸡蛋（全蛋）',120],['脱脂牛奶',250],['馒头',100]]},
+      {meal:'午餐·欺骗餐', items:[['馒头',150],['红烧五花肉',80],['番茄',200]]},
+      {meal:'加餐', items:[['蛋白粉',30]]},
+      {meal:'晚餐', items:[['鲜虾仁',200],['西兰花',300],['珍珠奶茶',300]]}
+    ]
+  }
+];
+function presetTotals(p){
+  const t={c:0,p:0,f:0};
+  p.meals.forEach(m=>m.items.forEach(([n,g])=>{const f=foodOf(n);if(!f)return;t.c+=f.c*g/100;t.p+=f.p*g/100;t.f+=f.f*g/100;}));
+  t.kcal=t.c*4+t.p*4+t.f*9;
+  return t;
+}
+function renderPresets(){
+  const el=document.getElementById('presetList');
+  if(!el)return;
+  document.querySelectorAll('#presetKind button').forEach(b=>b.classList.toggle('on',b.dataset.k===(S.presetKind||'normal')));
+  const shown=PRESETS.map((p,i)=>({p,i})).filter(x=>((x.p.kind||'normal')===(S.presetKind||'normal')));
+  if(!shown.length){el.innerHTML='<div class="empty"><b>这个分类还没模板</b>切到「常规食谱」看看</div>';return;}
+  el.innerHTML=shown.map(({p,i})=>{
+    const t=presetTotals(p);
+    const g=(S.goals[p.phase]||{})[p.day]||{};
+    const diff=(v,G)=>G?Math.round(v/G*100):0;
+    return '<div class="plan"><h3><span style="color:var(--text);font-weight:600">'+p.name+'</span>'+
+      '<span>'+PHASES[p.phase].name+' · '+(p.day==='train'?'训练日':'休息日')+'</span></h3>'+
+      '<div class="hint" style="margin:0 0 8px">'+p.tag+'</div>'+
+      '<details class="fold"><summary>查看每餐明细</summary>'+
+      p.meals.map(m=>{
+        const t2={c:0,p:0,f:0};
+        m.items.forEach(([n,gg])=>{const f=foodOf(n);if(!f)return;t2.c+=f.c*gg/100;t2.p+=f.p*gg/100;t2.f+=f.f*gg/100;});
+        return '<div class="items" style="margin-bottom:6px"><div style="color:#a8e8c2;font-size:12.5px">'+m.meal+'</div>'+
+          '<div style="font-size:12.5px;color:var(--text);line-height:1.85">'+m.items.map(([n,gg])=>n+' '+gg+'g').join('、')+'</div>'+
+          '<div style="font-size:11px;color:#61785f">碳 '+r0(t2.c)+' · 蛋 '+r0(t2.p)+' · 脂 '+r0(t2.f)+'</div></div>';
+      }).join('')+'</details>'+
+      '<div class="nut">全天：碳 '+r0(t.c)+' / '+r0(g.c)+' g（'+diff(t.c,g.c)+'%）· 蛋 '+r0(t.p)+' / '+r0(g.p)+' g（'+diff(t.p,g.p)+'%）· 脂 '+r0(t.f)+' / '+r0(g.f)+' g（'+diff(t.f,g.f)+'%）· '+Math.round(t.kcal)+' kcal'+
+      '</div>'+
+      '<div class="btns"><button class="use" data-preset="'+i+'">一键记到 '+S.date.slice(5)+'</button></div></div>';
+  }).join('');
+  el.querySelectorAll('[data-preset]').forEach(b=>b.onclick=()=>{
+    const p=PRESETS[+b.dataset.preset];
+    S.phase=p.phase;S.day=p.day;
+    if(!S.phaseOf)S.phaseOf={};S.phaseOf[S.date]=p.phase;
+    if(!S.dayOf)S.dayOf={};S.dayOf[S.date]=p.day;
+    p.meals.forEach(m=>m.items.forEach(([n,g])=>{
+      S.records.push({id:Date.now()+Math.random().toString(16).slice(2,6),date:S.date,name:n,grams:g});
+    }));
+    save();render();
+    toast('已把「'+p.name+'」整套写进 '+S.date);
+  });
+}
+let S=load();
+
+function todayStr(){const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
+function load(){
+  let s=null;
+  try{s=JSON.parse(localStorage.getItem(KEY));}catch(e){}
+  if(s&&s.records){
+    if(!s.plans)s.plans={};
+    if(!s.day)s.day='train';
+    if(!s.dayOf)s.dayOf={};
+    if(!s.phase)s.phase='p1';
+    if(!s.phaseOf)s.phaseOf={};
+    if(!s.presetKind)s.presetKind='normal';
+    if(!s.weights)s.weights=[];
+    if(!s.workouts)s.workouts={};
+    if(!s.body)s.body={w:100,h:185,age:21,fRest:1.3,fTrain:1.5};
+    if(!s.strength)s.strength={bench:80,pull:90,squat:200,reps:8};
+    if(!s.cycle)s.cycle=defaultCycle();
+    else if(s.cycle.A===CYCLE_V1_A){const d=defaultCycle();d.start=s.cycle.start||todayStr();s.cycle=d;}
+    if(!s.goals){
+      s.goals=JSON.parse(JSON.stringify(DEFAULT_GOALS));
+      if(s.goal&&s.goal.train){
+        s.goals.p1={
+          train:{c:s.goal.train.c??340,p:s.goal.train.p??160,f:s.goal.train.f??45},
+          rest:{c:(s.goal.rest&&s.goal.rest.c)||140,p:(s.goal.rest&&s.goal.rest.p)||130,f:(s.goal.rest&&s.goal.rest.f)||45}
+        };
+      }
+      delete s.goal;
+    }
+    if(!s.goals.p2)s.goals.p2=JSON.parse(JSON.stringify(DEFAULT_GOALS.p2));
+    if(!s.goals.p1)s.goals.p1=JSON.parse(JSON.stringify(DEFAULT_GOALS.p1));
+    if(!s.date)s.date=todayStr();
+    return s;
+  }
+  return {records:[],goals:JSON.parse(JSON.stringify(DEFAULT_GOALS)),phase:'p1',phaseOf:{},presetKind:'normal',plans:{},dayOf:{},day:'train',date:todayStr(),weights:[],workouts:{},body:{w:100,h:185,age:21,fRest:1.3,fTrain:1.5,aeroType:'爬楼机',aeroMin:40},strength:{bench:80,pull:90,squat:200,reps:8},cycle:defaultCycle()};
+}
+function save(){localStorage.setItem(KEY,JSON.stringify(S));}
+const WD=['周日','周一','周二','周三','周四','周五','周六'];
+function wdOf(ds){const p=String(ds||'').split('-');if(p.length<3)return '';const d=new Date(+p[0],+p[1]-1,+p[2]);return WD[d.getDay()]||'';}
+function fmtDate(ds){return String(ds).slice(5)+' '+wdOf(ds);}
+function r0(v){return Math.round((v||0)*10)/10;}
+function round5(v){return Math.max(0,Math.round(v/5)*5);}
+function toast(t){const el=document.getElementById('toast');el.textContent=t;el.classList.add('on');clearTimeout(el._h);el._h=setTimeout(()=>el.classList.remove('on'),2400);}
+function foodOf(name){return FOODS.find(f=>f.name===name);}
+
+/* ================= 计算 ================= */
+function macros(rec){
+  const f=foodOf(rec.name); if(!f) return {c:0,p:0,f:0};
+  const k=rec.grams/100;
+  return {c:f.c*k,p:f.p*k,f:f.f*k};
+}
+function dayTypeOf(d){return (S.dayOf&&S.dayOf[d])||S.day;}
+function goalForDate(d){
+  const ph=(S.phaseOf&&S.phaseOf[d])||S.phase||'p1';
+  const g=((S.goals[ph]||{})[dayTypeOf(d)])||{};
+  return {c:g.c,p:g.p,f:g.f,kcal:(g.c||0)*4+(g.p||0)*4+(g.f||0)*9};
+}
+function totalsOf(d){
+  const t={c:0,p:0,f:0};
+  S.records.filter(x=>x.date===d).forEach(x=>{const m=macros(x);t.c+=m.c;t.p+=m.p;t.f+=m.f;});
+  t.kcal=t.c*4+t.p*4+t.f*9;
+  return t;
+}
+function evaluate(d){
+  const rs=S.records.filter(x=>x.date===d);
+  if(!rs.length) return {empty:true,lines:['这天还没有任何记录']};
+  const t=totalsOf(d), g=goalForDate(d);
+  const pct=(v,G)=>G? v/G*100 : null;
+  const lines=[]; const tags=[];
+  // 蛋白
+  const pp=pct(t.p,g.p);
+  if(pp!==null){
+    let s1;
+    if(pp>=95) s1='蛋白达标';
+    else if(pp>=85){s1='蛋白略欠';tags.push('蛋白略欠');}
+    else {s1='蛋白明显不足';tags.push('蛋白不足');}
+    lines.push('蛋白 '+r0(t.p)+' / '+r0(g.p)+' g（'+Math.round(pp)+'%，'+s1+'）');
+  }
+  // 碳水
+  const cp=pct(t.c,g.c);
+  if(cp!==null){
+    let s2;
+    if(cp>110){s2='碳水超出';tags.push('碳水超');}
+    else if(cp>=90) s2='碳水达标';
+    else if(cp>=75){s2='碳水偏低';tags.push('碳水偏低');}
+    else {s2='碳水明显偏低';tags.push('碳水严重不足');}
+    lines.push('碳水 '+r0(t.c)+' / '+r0(g.c)+' g（'+Math.round(cp)+'%，'+s2+'）');
+  }
+  // 脂肪
+  const fp=pct(t.f,g.f);
+  if(fp!==null){
+    let s3;
+    if(fp>110){s3='脂肪超标';tags.push('脂肪超');}
+    else if(fp>100){s3='脂肪略超';tags.push('脂肪略超');}
+    else s3='脂肪在范围内';
+    lines.push('脂肪 '+r0(t.f)+' / '+r0(g.f)+' g（'+Math.round(fp)+'%，'+s3+'）');
+  }
+  // 热量（目标 + 消耗 + 盈亏 一行说清）
+  const bal=balanceOf(d);
+  if(g.kcal){
+    const kp=t.kcal/g.kcal*100;
+    lines.push('热量 '+r0(t.kcal)+' / 目标 '+r0(g.kcal)+' kcal（'+Math.round(kp)+'%）· 消耗约 '+Math.round(bal.out)+'（'+(dayTypeOf(d)==='train'?'训练日':'休息日')+'）→ '+(bal.gap>=0?'盈余 '+r0(bal.gap):'缺口 '+r0(-bal.gap))+' kcal');
+  }
+  // 结论
+  let verdict,advice='';
+  const severe=['蛋白不足','碳水严重不足','碳水超','脂肪超'].some(x=>tags.includes(x));
+  if(!tags.length) verdict='蛋白、碳水、脂肪都在目标区间内，这天吃得比较标准';
+  else if(severe) verdict='偏离目标比较明显：' + tags.join('、') + '，建议这天按下面的补法补回来';
+  else verdict='大体在轨，只有 ' + tags.join('、') + '，小修一下就行';
+
+  // 具体补法
+  const rate=(foodName,v)=>foodOf(foodName).p? v/(foodOf(foodName).p/100):0;
+  if(tags.includes('蛋白不足')){
+    const need=g.p-t.p;
+    advice+='蛋白还差 '+r0(need)+' g，约等于 '+(Math.round(rate('鲜虾仁',need)))+' g 虾仁 或 '+(Math.round(rate('蛋白粉',need)))+' g 蛋白粉（可拆到两餐补）；';
+  }
+  if(tags.includes('碳水严重不足')){
+    const need=g.c-t.c;
+    advice+='碳水差 '+r0(need)+' g，约等于 '+(Math.round(need/0.26))+' g 熟米饭 或 '+(Math.round(need/0.70))+' g 燕麦（摊到几餐补）。';
+  }
+  if(tags.includes('脂肪超')){
+    advice+='脂肪超了 '+r0(t.f-g.f)+' g，下次同类日子把烹调油和坚果、黑巧一起减掉这么多；';
+  }
+  const dtxt=dayTypeOf(d)==='train'?'训练日':'休息日';
+  lines.push('【小结】'+dtxt+'：'+verdict);
+  if(advice) lines.push('【下次怎么调】'+advice.replace(/；$/,'。'));
+  return {lines,tags};
+}
+function sumToday(){
+  const r=S.records.filter(x=>x.date===S.date);
+  const t={c:0,p:0,f:0};
+  r.forEach(x=>{const m=macros(x);t.c+=m.c;t.p+=m.p;t.f+=m.f;});
+  t.kcal=t.c*4+t.p*4+t.f*9;
+  return t;
+}
+function goal(){
+  if(!S.goals)S.goals=JSON.parse(JSON.stringify(DEFAULT_GOALS));
+  if(!S.goals[S.phase])S.goals[S.phase]={train:{c:340,p:160,f:45},rest:{c:140,p:130,f:45}};
+  if(!S.goals[S.phase][S.day])S.goals[S.phase][S.day]={c:null,p:null,f:null};
+  const g=S.goals[S.phase][S.day];
+  return {c:g.c,p:g.p,f:g.f,kcal:(g.c||0)*4+(g.p||0)*4+(g.f||0)*9};}
+function lefts(){const t=sumToday(),g=goal();return {c:g.c-t.c,p:g.p-t.p,f:g.f-t.f,kcal:(g.kcal||0)-t.kcal};}
+
+/* ================= 热量消耗 / 身体 ================= */
+function bodyOf(){
+  if(!S.body)S.body={w:100,h:185,age:21,fRest:1.3,fTrain:1.5,aeroType:'爬楼机',aeroMin:40};
+  return S.body;
+}
+function bmr(){
+  const b=bodyOf();
+  return 10*(+b.w||0)+6.25*(+b.h||0)-5*(+b.age||0)+5;
+}
+const AERO_MET={'爬楼机':6.8,'快走':3.5,'慢跑':7.0,'椭圆机':5.0};
+function strengthKcal(d){
+  const ws=(S.workouts&&S.workouts[d])||[];
+  if(!ws.length)return 0;
+  const mw={腿:1.6,背:1.2,胸:1.1,肩:1.0,臂:0.9,核心:0.8};
+  let k=0;
+  ws.forEach(g=>{k+=7*(mw[g.muscle]||1)*(+g.sets||0);});
+  return Math.min(500,Math.round(k));
+}
+function aeroKcal(d){
+  if(dayTypeOf(d)!=='train')return 0;
+  const b=bodyOf();const met=AERO_MET[b.aeroType]||6.8;
+  return Math.round(met*(+b.w||100)*(+b.aeroMin||40)/60);
+}
+function tdeeOf(d){
+  const b=bodyOf();const f=dayTypeOf(d)==='train'?(+b.fTrain||1.5):(+b.fRest||1.3);
+  return Math.round(bmr()*f + strengthKcal(d) + aeroKcal(d));
+}
+function balanceOf(d){
+  const intake=totalsOf(d).kcal, out=tdeeOf(d);
+  return {intake,out,gap:intake-out};
+}
+function latestWeight(){
+  if(!S.weights||!S.weights.length)return (+bodyOf().w)||null;
+  return S.weights.slice().sort((a,b)=>a.d<b.d?-1:1).slice(-1)[0].kg;
+}
+function lastDays(n,anchor){
+  const base=new Date(anchor||todayStr());
+  const out=[];
+  for(let i=n-1;i>=0;i--){const d=new Date(base.getTime()-i*86400000);
+    out.push(d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'));}
+  return out;
+}
+function weekReport(){
+  const wDays=lastDays(7),pDays=lastDays(14).slice(0,7);
+  const avgW=ds=>{const a=ds.map(d=>{const r=S.weights.filter(x=>x.d===d);return r.length?r[r.length-1].kg:null;}).filter(x=>x);return a.length?a.reduce((x,y)=>x+y,0)/a.length:null;};
+  const curW=avgW(wDays),prevW=avgW(pDays);
+  let bal=0,recDays=0;
+  wDays.forEach(d=>{const rs=S.records.filter(x=>x.date===d);
+    if(rs.length){recDays++;bal+=balanceOf(d).gap;}});
+  const theo=recDays? bal/7700 : 0;         // 有记录的日子累计能量对应的体重变化（负=掉秤）
+  const delta=(curW!==null&&prevW!==null)?curW-prevW:null;
+  let pDaysOk=0, trainDays=0;
+  wDays.forEach(d=>{const rs=S.records.filter(x=>x.date===d);
+    if(rs.length){const p=totalsOf(d).p,g=goalForDate(d);if(g.p&&p>=g.p*0.9)pDaysOk++;}
+    if((rs.length&&dayTypeOf(d)==='train')||((S.workouts[d]||[]).length))trainDays++;});
+  return {wDays,pDays,curW,prevW,delta,theo,bal,recDays,pDaysOk,trainDays};
+}
+
+/* ================= 语音 ================= */
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+let rec=null,listening=false,voiceMode='diet';
+function stopListenUI(){
+  listening=false;
+  const m=document.getElementById('mic');if(m)m.classList.remove('rec');
+  const ml=document.getElementById('micLabel');if(ml)ml.textContent='说一句话记账';
+  const gm=document.getElementById('gymMic');if(gm){gm.classList.remove('rec');gm.textContent='语音记训练';}
+}
+function stopRec(){
+  try{if(rec&&listening){try{rec.stop();}catch(e){}rec.abort&&rec.abort();}}catch(e){}
+  stopListenUI();
+}
+function speak(text){
+  if(!('speechSynthesis' in window)){toast('这台设备不支持播报');return;}
+  speechSynthesis.cancel();
+  const u=new SpeechSynthesisUtterance(text);u.lang='zh-CN';u.rate=1;speechSynthesis.speak(u);
+}
+if(SR){
+  rec=new SR();rec.lang='zh-CN';rec.interimResults=false;rec.continuous=false;rec.maxAlternatives=1;
+  rec.onstart=()=>{listening=true;
+    if(voiceMode==='diet'){document.getElementById('mic').classList.add('rec');document.getElementById('micLabel').textContent='正在听，说完再点';}
+    else {const gm=document.getElementById('gymMic');gm.classList.add('rec');gm.textContent='正在听… 点我结束';}
+  };
+  rec.onerror=(e)=>{
+    stopListenUI();
+    if(e.error==='not-allowed')toast('麦克风没权限，去浏览器设置里允许');
+    else if(e.error==='no-speech')toast('没听到声音，再说一次');
+    else if(e.error!=='aborted')toast('语音识别失败，可以打字记录');
+  };
+  rec.onend=()=>{stopListenUI();};
+  rec.onresult=(e)=>{
+    const t=e.results[0][0].transcript;
+    if(voiceMode==='gym'){
+      const norm=cvtCN(t);
+      document.getElementById('gymTxt').value=norm;
+      const gs=parseGym(norm);
+      if(!gs.length){toast('没听懂训练内容：'+t+'（说成「卧推 80 5 5」这种）');return;}
+      if(!S.workouts)S.workouts={};
+      S.workouts[S.date]=(S.workouts[S.date]||[]).concat(gs);
+      save();render();
+      const line='已记 '+gs.map(g=>g.name+' '+g.w+'公斤 '+g.sets+'组'+(g.reps?(' '+g.reps+'次'):'')).join('，')+'。';
+      toast(line);speak(line);
+      return;
+    }
+    document.getElementById('txt').value=t;
+    const items=parse(t);
+    if(!items.length){toast('没识别出食材：'+t);return;}
+    items.forEach(addRecord);render();
+    const l=lefts();
+    const line=`已记 ${items.map(i=>i.name+i.grams+'克').join('、')}。碳水${l.c>=0?'还剩':'已超'}${r0(Math.abs(l.c))}克，蛋白${l.p>=0?'还剩':'已超'}${r0(Math.abs(l.p))}克，脂肪${l.f>=0?'还剩':'已超'}${r0(Math.abs(l.f))}克。`;
+    toast(line);speak(line);
+  };
+}else{
+  document.getElementById('micLabel').textContent='本机不支持语音';
+  document.getElementById('recHint').textContent='当前浏览器不支持语音识别，用下面输入框记录（手机键盘的语音输入一样能用）。';
+}
+document.getElementById('mic').onclick=()=>{
+  if(!rec){toast('当前环境不支持语音识别，用输入框吧');return;}
+  if(listening){stopRec();toast('已结束语音录入');return;}
+  voiceMode='diet';
+  try{rec.start();}catch(e){toast('启动语音失败：'+e.message);}
+};
+document.querySelectorAll('#phaseSel button').forEach(b=>b.onclick=()=>{
+  const old=S.goals[S.phase][S.day];
+  S.phase=b.dataset.p;save();render();
+  const now=S.goals[S.phase][S.day];
+  toast('已切到 '+PHASES[S.phase].name+'：'+S.date+' 的'+ (S.day==='train'?'训练日':'休息日') +'目标 '+r0(now.c)+' / '+r0(now.p)+' / '+r0(now.f));
+});
+document.getElementById('speak').onclick=()=>{
+  const t=sumToday(),l=lefts();
+  speak(`今天已摄入碳水${r0(t.c)}克，蛋白${r0(t.p)}克，脂肪${r0(t.f)}克，热量${r0(t.kcal)}千卡。目标还剩碳水${r0(l.c)}克，蛋白${r0(l.p)}克，脂肪${r0(l.f)}克，热量${r0(l.kcal)}千卡。`);
 };
 
-let currentPage = "today";
-let foodList = JSON.parse(localStorage.getItem(FOOD_KEY) || "[]");
-let trainList = JSON.parse(localStorage.getItem(TRAIN_KEY) || "{}");
-let listening = false;
-let rec;
-
-// 页面切换
-document.querySelectorAll(".tab").forEach(tab=>{
-  tab.onclick = ()=>{
-    document.querySelectorAll(".tab").forEach(t=>t.classList.remove("active"));
-    tab.classList.add("active");
-    currentPage = tab.dataset.page;
-    render();
-  }
-})
-
-function saveFood(){localStorage.setItem(FOOD_KEY,JSON.stringify(foodList))}
-function saveTrain(){localStorage.setItem(TRAIN_KEY,JSON.stringify(trainList))}
-function saveSetting(){localStorage.setItem(SETTING_KEY,JSON.stringify(setting))}
-
-// 获取当日字符串 2026-12-01 周二
-function getDayStr(d=new Date()){
-  const week = ["周日","周一","周二","周三","周四","周五","周六"][d.getDay()];
-  return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")} ${week}`;
+/* ================= 中文数字 + 解析 ================= */
+const CN={'零':0,'一':1,'二':2,'两':2,'三':3,'四':4,'五':5,'六':6,'七':7,'八':8,'九':9};
+function cnToNum(str){
+  if(/^\d+$/.test(str))return parseInt(str,10);
+  if(str.includes('十')){const p=str.split('十');const hi=p[0]?(CN[p[0]]??1):1;const lo=p[1]?(CN[p[1]]??0):0;return hi*10+lo;}
+  let n=0;for(const ch of str){if(CN[ch]!==undefined)n=n*10+CN[ch];}
+  return n;
 }
-function getTodayKey(){return getDayStr().split(" ")[0]}
+function normalize(t){
+  t=t.replace(/[，,。；;]/g,'|');
+  t=t.replace(/([零一二两三四五六七八九十]+)/g,m=>String(cnToNum(m)));
+  t=t.replace(/半/g,'0.5');
+  return t;
+}
+const PAIRS=[];
+FOODS.forEach(f=>f.al.forEach(a=>PAIRS.push({a,f})));
+PAIRS.sort((x,y)=>y.a.length-x.a.length);
 
-// 语音开关
-function startVoice(onResult){
-  if(!("webkitSpeechRecognition" in window) && !("SpeechRecognition" in window)){alert("浏览器不支持语音识别");return}
-  if(listening){rec.abort();listening=false;return}
-  rec = new (window.SpeechRecognition||window.webkitSpeechRecognition)();
-  rec.continuous = false;rec.interimResults = false;
-  rec.onstart = ()=>listening=true;
-  rec.onend = ()=>listening=false;
-  rec.onresult = (e)=>onResult(e.results[0][0].transcript);
-  rec.start();
+function parse(text){
+  const segs=normalize(text).split(/[|\s、和加再还有]+/).filter(Boolean);
+  const out=[];
+  segs.forEach(seg=>{
+    let hit=null;
+    for(const p of PAIRS){if(seg.includes(p.a)){hit=p.f;break;}}
+    if(!hit)return;
+    const m=seg.match(/(\d+(?:\.\d+)?)\s*([毫]?[克gG升个只根片勺杯碗块份]?)/);
+    let grams;
+    if(!m){grams=hit.def||100;}
+    else{
+      const n=parseFloat(m[1]);
+      let u=(m[2]||'').replace(/[gG]/,'克').toLowerCase();
+      if(!u){grams=n>=20?n:n*(hit.def||100);}
+      else{const mult=hit.unit[u];grams=(mult!==undefined)?n*mult:(u==='克'?n:n*(hit.def||100));}
+    }
+    out.push({name:hit.name,grams:Math.round(grams*10)/10});
+  });
+  return out;
+}
+function addRecord(it){
+  if(!S.phaseOf)S.phaseOf={};
+  if(!S.phaseOf[S.date])S.phaseOf[S.date]=S.phase;
+  S.records.push({id:Date.now()+Math.random().toString(16).slice(2,6),date:S.date,name:it.name,grams:it.grams});
+  save();
 }
 
-// 食材匹配（优先精确别名）
-function matchFood(input){
-  const s = input.trim();
-  for(const f of foodLib){
-    if(f.name === s || (f.alias||[]).includes(s)) return f;
+/* ================= 方案生成 ================= */
+function buildPlans(rem){
+  const proteins=FOODS.filter(f=>f.role==='protein'&&f.p>=13&&f.name!=='蛋清');
+  const carbs=FOODS.filter(f=>f.role==='carb'&&f.c>=15);
+  const list=[];
+  if(rem.p<=0&&rem.c<=0) return [];
+  proteins.forEach(P=>carbs.forEach(C=>{
+    let gc=round5(rem.c>0?rem.c/(C.c/100):0);
+    gc=Math.max(0,Math.min(gc,C.cap||400));
+    const cc=C.c*gc/100, cp=C.p*gc/100, cf=C.f*gc/100;
+    let gp=round5((rem.p-cp)/(P.p/100));
+    if(gp<40 && rem.p>5 && C.p>0.5){
+      const allowP=rem.p-40*(P.p/100);
+      if(allowP>0){
+        gc=Math.min(gc,round5(allowP/(C.p/100)));
+      }else{
+        gc=0;
+      }
+    }
+    gp=Math.max(0,Math.min(round5((rem.p-(C.p*gc/100))/(P.p/100)),P.cap||500));
+    // 单餐上限：一份方案最多给 75g 蛋白、140g 碳水，剩下的额度留给加餐
+    gp=round5(Math.min(gp,75/(P.p/100)));
+    gc=round5(Math.min(gc,140/(C.c/100)));
+    // 份量更贴近真实：蛋白粉最少 30g，肉类最少 60g
+    if(gp>0){
+      if(P.name==='蛋白粉') gp=Math.min(Math.max(gp,30),60);
+      else if(gp>=25) gp=Math.max(gp,60);
+    }
+    const pc=P.p*gp/100, pcar=P.c*gp/100, pf=P.f*gp/100;
+    const tot={c:pcar+cc,p:pc+cp,f:pf+cf};
+    const overF=Math.max(0,tot.f-rem.f);
+    const diff=overF*10+Math.abs(rem.p-tot.p)*0.9+Math.abs(rem.c-tot.c)*0.3;
+    list.push({P,C,gp,gc,tot,diff,overF});
+  }));
+  list.sort((x,y)=>x.diff-y.diff);
+  const out=[];const used=new Set(),usedP=new Set();
+  const take=(strict)=>{
+    for(const x of list){
+      if(out.length>=3)return;
+      if(x.overF>0.3)continue;
+      const k=(x.gp>0?x.P.name:'carb')+'|'+x.C.name;
+      if(used.has(k))continue;
+      if(strict&&x.gp>0&&usedP.has(x.P.name))continue;
+      used.add(k);if(x.gp>0)usedP.add(x.P.name);out.push(x);
+    }
+  };
+  take(true);take(false);
+  return out;
+}
+function planVeg(rem){
+  return '黄瓜 200g';
+}
+function sign(v){return v>=0? r0(v)+' g' : '超 '+r0(-v)+' g';}
+function shortName(n){return String(n).replace(/（[^）]*）/g,'').replace(/\([^)]*\)/g,'');}
+function renderBudget(){
+  const el=document.getElementById('planBudget'); if(!el)return;
+  const l=lefts();
+  const one=(name,v,u,col)=>{
+    const ok=v>=0;
+    return '<div><b style="color:'+(ok?col:'#ff8a7a')+'">'+(ok?'':'+')+r0(ok?v:-v)+'</b><span>'+name+' '+(ok?'剩':'超')+' '+u+'</span></div>';
+  };
+  el.innerHTML='<div class="stat3">'+one('碳水',l.c,'g','#4aa8ff')+one('蛋白',l.p,'g','#3ddc84')+one('脂肪',l.f,'g','#ffb84a')+'</div>'+
+    '<div class="statrow"><span>热量'+(l.kcal<0?'超 ':'剩 ')+'<b style="color:'+(l.kcal<0?'#ff8a7a':'#eaf3ee')+'">'+r0(Math.abs(l.kcal))+' kcal</b></span>'+
+    '<span style="color:#5f766a">'+(S.day==='train'?'训练日':'休息日')+'目标</span></div>';
+}
+function renderPlans(){
+  renderBudget();
+  const el=document.getElementById('planList');
+  const rem=lefts();
+  if(rem.c<=0&&rem.p<=0){el.innerHTML='<div class="empty"><b>今天额度用完了</b>剩下的留到明天，别再硬排</div>';return;}
+  const plans=buildPlans(rem);
+  if(!plans.length){
+    el.innerHTML='<div class="card" style="font-size:12.5px;line-height:1.9;color:var(--sub)">今天额度已经用完或超了，不用再排方案。<br>想继续吃就先把碳水挪一点给蛋白（下面的互换），或把今天的类型切成休息日再看。</div>';
+    return;
   }
-  for(const f of foodLib){
-    if(f.name.includes(s)) return f;
+  el.innerHTML=plans.map((x,i)=>{
+    const veg=200;
+    const vegC=2.9*veg/100, vegP=0.8*veg/100, vegF=0.2*veg/100;
+    const after={c:rem.c-x.tot.c-vegC,p:rem.p-x.tot.p-vegP,f:rem.f-x.tot.f-vegF};
+    const warn=x.tot.f>rem.f*0.85;
+    const title=['方案一','方案二','方案三'][i]||('方案'+(i+1));
+    const kcal=Math.round(x.tot.c*4+x.tot.p*4+x.tot.f*9);
+    return `<div class="plan">
+      <h3><span style="color:var(--text);font-weight:600">${title}</span><span>${shortName(x.P.name)} + ${shortName(x.C.name)} + 黄瓜</span>${warn?'<span class="badge warn"><span>脂肪偏紧</span></span>':''}</h3>
+      <div class="items">
+        ${x.gp>0?`<div><span>${x.P.name}</span> <span class="g">${x.gp} g</span></div>`:''}
+        ${x.gc>0?`<div><span>${x.C.name}</span> <span class="g">${x.gc} g</span></div>`:''}
+        <div><span>黄瓜</span> <span class="g">${veg} g</span></div>
+      </div>
+      <div class="nut">这一餐：碳 ${r0(x.tot.c+vegC)} · 蛋 ${r0(x.tot.p+vegP)} · 脂 ${r0(x.tot.f+vegF)} · ${kcal} kcal<br>吃完还剩：碳 ${sign(after.c)} · 蛋 ${sign(after.p)} · 脂 ${sign(after.f)}${after.c>30?`<br><span style="color:#ffcf8a">碳水还有 ${r0(after.c)} g 没吃完，可以再加主食或水果</span>`:''}</div>
+      <div class="btns">
+        <button data-use="${i}">用这个方案</button>
+        <button data-book="${i}">存为今日食谱</button>
+      </div>
+    </div>`;
+  }).join('');
+
+  el.querySelectorAll('button[data-use]').forEach(b=>b.onclick=()=>{
+    const x=plans[+b.dataset.use];
+    const its=[{name:'黄瓜',grams:200}];
+    if(x.gp>0)its.push({name:x.P.name,grams:x.gp});
+    if(x.gc>0)its.push({name:x.C.name,grams:x.gc});
+    its.forEach(addRecord);
+    render();toast('已记录这套方案');
+  });
+  el.querySelectorAll('button[data-book]').forEach(b=>b.onclick=()=>{
+    const x=plans[+b.dataset.book];
+    const items=[{name:'黄瓜',grams:200}];
+    if(x.gp>0)items.push({name:x.P.name,grams:x.gp});
+    if(x.gc>0)items.push({name:x.C.name,grams:x.gc});
+    S.plans[S.date]=items;save();renderBook();toast('已存为 '+S.date+' 的食谱');
+  });
+}
+
+/* ================= 互换 ================= */
+function renderSwap(){
+  const n=parseFloat(document.getElementById('swapN').value)||0;
+  document.getElementById('swapRange').value=Math.min(180,Math.max(0,n));
+  const g=goal();
+  const nc=(g.c||0)-n, np=(g.p||0)+n;
+  const rice=n/26*100, oat=n/70*100;
+  const shrimp=n/16.8*100, chicken=n/19.4*100, powder=n/75*100;
+  document.getElementById('swapOut').innerHTML=
+    `换来后今天的目标：碳水 <b>${r0(nc)} g</b>，蛋白 <b>${r0(np)} g</b>，脂肪 ${r0(g.f)} g 不变<br>`+
+    `相当于少吃：米饭 <b>${Math.round(rice)} g</b> 或 燕麦 <b>${Math.round(oat)} g</b><br>`+
+    `相当于多吃：虾仁 <b>${Math.round(shrimp)} g</b> 或 鸡胸 <b>${Math.round(chicken)} g</b> 或 蛋白粉 <b>${Math.round(powder)} g</b>`;
+}
+function renderEquiv(){
+  const rows=[
+    ['馒头/米饭类','100 g 熟米饭 = 26 g 碳水','100 g 燕麦 = 70 g 碳水'],
+    ['肉蛋虾','100 g 虾仁 = 16.8 g 蛋白','100 g 鸡胸 = 19.4 g 蛋白'],
+    ['蛋奶','1 个鸡蛋(60g) = 8 g 蛋白、5.3 g 脂肪','250 ml 全脂牛奶 = 7.5 g 蛋白、10 g 脂肪'],
+    ['补剂','1 勺蛋白粉(30g) = 22.5 g 蛋白','2 勺 ≈ 45 g 蛋白、3 g 脂肪'],
+    ['零食','1 片黑巧(5g) = 2.6 g 脂肪、29.5 kcal','1 根香蕉 = 24 g 碳水']
+  ];
+  document.getElementById('equivTable').innerHTML=rows.map(r=>
+    `<div><b>${r[0]}</b>：${r[1]}；${r[2]}</div>`).join('');
+}
+
+
+function renderOut(){
+  const el=document.getElementById('outList'); if(!el)return;
+  const outs=FOODS.filter(f=>f.role==='out');
+  el.classList.add('outgrid');
+  el.innerHTML=outs.map(f=>{
+    const u=f.def||100, k=f.c*u/100*4+f.p*u/100*4+f.f*u/100*9;
+    return '<button class="outbtn" data-out="'+f.name+'">'+
+      '<b>'+f.name+'</b><span class="o1">'+(unitLabel(f))+' · '+Math.round(k)+' kcal</span>'+
+      '<span class="o2">碳 '+r0(f.c*u/100)+' · 蛋 '+r0(f.p*u/100)+' · 脂 '+r0(f.f*u/100)+'</span></button>';
+  }).join('');
+  el.querySelectorAll('[data-out]').forEach(b=>b.onclick=()=>{
+    const f=foodOf(b.dataset.out);
+    S.records.push({id:Date.now()+Math.random().toString(16).slice(2,6),date:S.date,name:f.name,grams:f.def||100});
+    save();render();toast('已加：'+f.name+' '+(f.def||100)+'g');
+  });
+}
+function renderWeights(){
+  const el=document.getElementById('wList'); if(!el)return;
+  const docs=(S.weights||[]).slice().sort((a,b)=>a.d<b.d?1:-1);
+  if(!docs.length){el.innerHTML='<div class="empty" style="margin-top:8px"><b>还没有体重</b>早上空腹称一次，记在上面</div>';return;}
+  const base=latestWeight();
+  el.innerHTML=docs.slice(0,20).map((x,i)=>{
+    const prev=docs[i+1]?docs[i+1].kg:null;
+    const d=prev!==null?(x.kg-prev):null;
+    return '<li><span class="n"><span>'+x.d+' '+wdOf(x.d)+'</span><em>'+r0(x.kg)+' kg'+(d!==null?('　较上次 '+(d>0?'+':'')+r0(d)+' kg'):'')+'</em></span>'+
+      '<button class="del" data-wd="'+x.d+'"><span>删</span></button></li>';
+  }).join('');
+  el.querySelectorAll('[data-wd]').forEach(b=>b.onclick=()=>{
+    S.weights=S.weights.filter(x=>x.d!==b.dataset.wd);save();render();toast('已删除该日体重');
+  });
+}
+function renderWeekly(){
+  const el=document.getElementById('weekly'); if(!el)return;
+  const r=weekReport();
+  if((r.recDays===0&&r.curW===null)||(r.curW===null&&r.recDays<3)){
+    el.innerHTML='<div class="card" style="font-size:12.5px;line-height:1.9;color:var(--sub)">还没有足够的记录。先记几天饮食和体重，这里会给出「体重变化 vs 热量账」的对账结论。</div>';
+    return;
   }
+  const lines=[];
+  const avg=(r.curW!==null&&r.prevW!==null)?((r.curW+r.prevW)/2):(r.curW!==null?r.curW:latestWeight()||100);
+  lines.push('体重：本周平均 <b>'+(r.curW!==null?r0(r.curW)+' kg':'未记')+'</b>，前一周平均 <b>'+(r.prevW!==null?r0(r.prevW)+' kg':'未记')+'</b>');
+  if(r.delta!==null){
+    const pctw=r.delta/avg*100;
+    lines.push('周变化：<b>'+(r.delta>0?'+':'')+r0(r.delta)+' kg</b>（'+r0(pctw)+'% 体重）');
+  }else lines.push('周变化：只有一边有体重，先连记两周再看变化');
+  lines.push('热量账：最近 7 天有记录的 '+r.recDays+' 天，累计'+(r.bal>=0?'盈余 ':'缺口 ')+r0(Math.abs(r.bal))+' kcal');
+  if(r.recDays) lines.push('按 7700 kcal/kg 折算，理论变化 <b>'+(r.theo<=0?'-':'+')+r0(Math.abs(r.theo))+' kg</b>（负值=掉秤）');
+  lines.push('蛋白达标（≥目标的 90%）'+r.pDaysOk+'/'+r.recDays+' 天 · 训练日 '+r.trainDays+' 天');
+
+  let verdict='';
+  const pctw=r.delta!==null? r.delta/avg*100 : null;
+  if(pctw!==null){
+    if(pctw<=-1.6) verdict='掉得太快，肌肉和力量大概率在流失，把热量往上抬 200 左右，碳水优先。';
+    else if(pctw<=-0.5) verdict='速率合适（每周 0.5~1%），保持现在的额度，不用改。';
+    else if(pctw<-0.15) verdict='掉得偏慢，先看蛋白和训练是否到位，再考虑减 100~150 kcal 碳水。';
+    else if(pctw<0.5) verdict='基本持平：目标若是减脂，说明缺口没真正形成，先查记录是否漏记（尤其油和零食）。';
+    else verdict='体重在涨，先复盘这一周的超额来源，再回到目标额度。';
+  }
+  if(r.delta!==null&&r.recDays>=5){
+    const diff=r.delta-r.theo;
+    if(Math.abs(diff)>0.5) verdict+=' 实际体重变化与热量账差 '+r0(Math.abs(diff))+' kg，多半是水分、盐分或没记全（外卖和油最容易漏）。';
+  }
+  if(r.recDays&&r.pDaysOk/r.recDays<0.7) verdict+=' 蛋白达标天数偏少，减脂期蛋白守住能少掉肌肉。';
+  if(!verdict) verdict='记录还不够一周，先连着记 3~5 天饮食加 2 次体重，周报才看得出趋势。';
+  el.innerHTML='<div class="card" style="font-size:12.5px;line-height:1.95">'+lines.join('<br>')+
+    '<div style="margin-top:9px;color:#a8e8c2">【本周评价】'+verdict+'</div></div>';
+}
+function fmtGym(g){return g.name+' '+(g.w>0?g.w+'kg':'自重')+' × '+g.sets+'组'+(g.reps?(' × '+g.reps+'次'):'');}
+function renderGym(){
+  const el=document.getElementById('gymList'); if(!el)return;
+  const dates=Object.keys(S.workouts||{}).filter(d=>(S.workouts[d]||[]).length).sort().reverse();
+  if(!dates.length){el.innerHTML='<div class="empty"><b>今天还没练或还没记</b>点「把今日循环填进记录」一键带出</div>';return;}
+  const week=lastDays(7);
+  let vol=0,sets=0;
+  week.forEach(d=>(S.workouts[d]||[]).forEach(g=>{vol+=(+g.w||0)*(+g.sets||0)*(+g.reps||0);sets+=(+g.sets||0);}));
+  el.innerHTML='<div class="card" style="font-size:12.5px;line-height:1.9;margin-bottom:9px">本周容量 <b>'+Math.round(vol)+' kg</b>（重量×组×次）· 共 <b>'+sets+'</b> 组</div>'+
+    dates.slice(0,10).map(d=>{
+      const gs=S.workouts[d];
+      const tv=gs.reduce((a,g)=>a+(+g.w||0)*(+g.sets||0)*(+g.reps||0),0);
+      const tSets=gs.reduce((a,g)=>a+(+g.sets||0),0);
+      return '<div class="card" style="margin-bottom:8px;font-size:12.5px;line-height:1.9">'+
+        '<div style="display:flex;justify-content:space-between"><b>'+(d===todayStr()?'今天 · ':'')+d+' '+wdOf(d)+' <span style="font-size:10.5px;color:#61785f;font-weight:400">'+dayTypeOf(d).replace('train','训练日').replace('rest','休息日')+'</span></b>'+
+        '<span style="color:var(--sub);font-size:11px">'+gs.length+' 动作 · '+tSets+' 组 · '+Math.round(tv)+' kg</span></div>'+
+        gs.map((g,i)=>'<div style="display:flex;align-items:center;gap:8px;color:var(--sub);padding:3px 0">'+
+          '<span style="flex:1;font-size:12px">'+fmtGym(g)+'</span>'+
+          '<button class="del" data-gd="'+d+'" data-gi="'+i+'" style="padding:3px 9px;font-size:10.5px;border-radius:8px"><span>删</span></button></div>').join('')+
+      '</div>';
+    }).join('');
+  el.querySelectorAll('[data-gd]').forEach(b=>b.onclick=()=>{
+    S.workouts[b.dataset.gd].splice(+b.dataset.gi,1);save();render();toast('已删除该动作');
+  });
+}
+function renderGymChips(){
+  const el=document.getElementById('gymChips'); if(!el)return;
+  const seen={},order=[];
+  const dates=Object.keys(S.workouts||{}).sort().reverse();
+  dates.forEach(d=>(S.workouts[d]||[]).forEach(g=>{
+    if(seen[g.name]===undefined){seen[g.name]=g;order.push(g.name);}
+  }));
+  const list=order.slice(0,6);
+  if(!list.length){el.innerHTML='';return;}
+  el.innerHTML=list.map(n=>{
+    const g=seen[n];
+    return '<button data-gy="'+n+'"><span>'+n+' '+(g.w>0?g.w+'kg':'自重')+' '+g.sets+'×'+(g.reps||0)+'</span></button>';
+  }).join('');
+  el.querySelectorAll('[data-gy]').forEach(b=>b.onclick=()=>{
+    const g=seen[b.dataset.gy];
+    const ta=document.getElementById('gymTxt');
+    ta.value=(ta.value?ta.value.replace(/\n$/,'' )+'\n':'')+g.name+' '+g.w+' '+g.sets+' '+(g.reps||0);
+    ta.focus();
+  });
+}
+function intOfCN(str){
+  if(!str)return 0;
+  if(str.includes('百')){const p=str.split('百');const h=p[0]?CN[p[0]]:1;const r=p[1]?intOfCN(p[1]):0;return h*100+r;}
+  if(str.includes('十')){const p=str.split('十');const hi=p[0]?CN[p[0]]:1;const lo=p[1]?CN[p[1]]:0;return hi*10+lo;}
+  let n=0;for(const ch of str){if(CN[ch]!==undefined)n=n*10+CN[ch];}
+  return n;
+}
+function cvtCN(text){
+  return String(text).replace(/[零一二两三四五六七八九十百点]+/g,m=>{
+    if(m==='点')return m;
+    if(m.includes('点')){
+      const p=m.split('点');
+      const frac=p[1]?p[1].replace(/[^零一二两三四五六七八九]/g,''):'';
+      return intOfCN(p[0])+'.'+(frac?String(CN[frac[0]]??0):'0');
+    }
+    return String(intOfCN(m));
+  });
+}
+function parseGym(text){
+  const out=[];
+  text.split(/\n|[;；。]+|[，,、]\s*(?=[\u4e00-\u9fa5])/).map(x=>x.trim()).filter(Boolean).forEach(line=>{
+    const nameM=line.match(/^[^0-9]*/);
+    const name=(nameM?nameM[0]:'').replace(/[ ,，:：]/g,'').replace(/公斤|千克|kg|组|次|的/g,'').trim();
+    if(!name)return;
+    const nums=(line.match(/\d+(?:\.\d+)?/g)||[]).map(Number);
+    if(!nums.length)return;
+    let w=0,sets=1,reps=0;
+    if(nums.length>=3){w=nums[0];sets=nums[1];reps=nums[2];}
+    else if(nums.length===2){sets=nums[0];reps=nums[1];}
+    else {sets=nums[0];}
+    out.push({name,w,sets:sets||1,reps:reps||0});
+  });
+  return out;
+}
+function renderSearch(){
+  const q=document.getElementById('q'), el=document.getElementById('qlist');
+  if(!q||!el)return;
+  const kw=(q.value||'').trim();
+  if(!kw){el.innerHTML='';return;}
+  const hits=FOODS.filter(f=>f.name.includes(kw)||(f.al||[]).some(a=>a.includes(kw))).slice(0,8);
+  if(!hits.length){el.innerHTML='<div class="empty" style="padding:10px 0">没找到，换个简称试试</div>';return;}
+  el.innerHTML=hits.map(f=>{
+    const u=defaultGrams(f);
+    const k=f.c*u/100*4+f.p*u/100*4+f.f*u/100*9;
+    return '<button data-q="'+f.name+'"><span style="color:var(--text)">'+f.name+' '+u+'g</span><span>碳 '+r0(f.c*u/100)+' · 蛋 '+r0(f.p*u/100)+' · 脂 '+r0(f.f*u/100)+' · '+Math.round(k)+' kcal</span></button>';
+  }).join('');
+  el.querySelectorAll('[data-q]').forEach(b=>b.onclick=()=>{
+    const f=foodOf(b.dataset.q);
+    S.records.push({id:Date.now()+Math.random().toString(16).slice(2,6),date:S.date,name:f.name,grams:defaultGrams(f)});
+    save();render();toast('已加：'+f.name+' '+defaultGrams(f)+'g');
+  });
+}
+function unitLabel(f){
+  const u=f.unit||{};
+  for(const k of ['份','碗','盘','个','根','块','片','包','杯','勺','罐']){if(u[k])return '1'+k+' '+u[k]+'g';}
+  return '100g';
+}
+function defaultGrams(f){
+  if(f.def)return f.def;
+  const u=f.unit||{};const keys=['份','碗','个','根','块','片','包','杯','勺','只','罐'];
+  for(const k of keys){if(u[k])return u[k];}
+  return 100;
+}
+let menuCat='all',menuKw='';
+const MENU_CATS=[['all','全部'],['veg','蔬菜'],['meat','肉'],['fish','水产'],['fruit','水果'],['carb','主食'],['egg','蛋奶补剂'],['out','外食'],['cheat','欺骗餐'],['fat','油脂']];
+function foodCat(f){
+  if(f.role==='veg')return 'veg';
+  if(f.role==='out')return 'out';
+  if(f.role==='cheat')return 'cheat';
+  if(f.tag&&f.tag.indexOf('水果')===0)return 'fruit';
+  if(f.role==='fat')return 'fat';
+  if(f.role==='protein'){
+    if(/奶|蛋|蛋白粉|豆腐/.test(f.name))return 'egg';
+    return /鱼|虾|鲈|龙利|巴沙/.test(f.name)?'fish':'meat';
+  }
+  if(f.role==='carb')return 'carb';
+  return 'other';
+}
+function menuAdd(name,grams){
+  S.records.push({id:Date.now()+Math.random().toString(16).slice(2,6),date:S.date,name,grams});
+  if(!S.phaseOf)S.phaseOf={};if(!S.phaseOf[S.date])S.phaseOf[S.date]=S.phase;
+  save();render();toast('已加：'+name+' '+grams+'g');
+}
+function renderMenu(){
+  const q=document.getElementById('menuQ'),list=document.getElementById('menuList'),chips=document.getElementById('menuCat');
+  if(!list)return;
+  chips.innerHTML=MENU_CATS.map(c=>'<button data-cat="'+c[0]+'" class="'+(menuCat===c[0]?'on':'')+'"><span>'+c[1]+'</span></button>').join('');
+  chips.querySelectorAll('[data-cat]').forEach(b=>b.onclick=()=>{menuCat=b.dataset.cat;renderMenu();});
+  const kw=(q?q.value:'').trim();
+  let hits=FOODS.filter(f=>menuCat==='all'||foodCat(f)===menuCat);
+  if(kw)hits=hits.filter(f=>f.name.includes(kw)||(f.al||[]).some(a=>a.includes(kw)));
+  if(!hits.length){list.innerHTML='<div class="empty">这个分类下没找到，换个简称试试</div>';return;}
+  hits.sort((a,b)=>foodCat(a).localeCompare(foodCat(b))||b.p-a.p);
+  list.innerHTML=hits.map(f=>{
+    const d=defaultGrams(f);
+    const k100=Math.round(f.c*4+f.p*4+f.f*9);
+    const kd=Math.round((f.c*d/100)*4+(f.p*d/100)*4+(f.f*d/100)*9);
+    return '<div class="plan">'+
+      '<h3><span>'+f.name+'</span><span>'+((f.tag&&f.tag!==f.name)?f.tag:'')+'</span></h3>'+
+      '<div class="items">每 100g：碳 '+r0(f.c)+' · 蛋 '+r0(f.p)+' · 脂 '+r0(f.f)+' · '+k100+' kcal</div>'+
+      '<div class="nut">默认 '+d+' g ≈ '+kd+' kcal</div>'+
+      '<div class="btns"><button data-m100="'+f.name+'">加 100g</button><button class="use" data-md="'+f.name+'">加默认份（'+d+'g）</button></div>'+
+    '</div>';
+  }).join('');
+  list.querySelectorAll('[data-m100]').forEach(b=>b.onclick=()=>menuAdd(b.dataset.m100,100));
+  list.querySelectorAll('[data-md]').forEach(b=>{const f=foodOf(b.dataset.md);if(f)b.onclick=()=>menuAdd(f.name,defaultGrams(f));});
+}
+
+function renderBurn(){
+  const el=document.getElementById('burnCard');if(!el)return;
+  const d=S.date,b=bodyOf();
+  const bm=Math.round(bmr());
+  const sk=strengthKcal(d),ae=aeroKcal(d);
+  const f=dayTypeOf(d)==='train'?(+b.fTrain||1.5):(+b.fRest||1.3);
+  const act=Math.round(bm*f-bm);
+  const tot=bm+act+sk+ae;
+  const bal=balanceOf(d);
+  el.innerHTML=
+   '<div class="stat3">'+
+    '<div><b>'+bm+'</b><span>基础代谢</span></div>'+
+    '<div><b>'+sk+'</b><span>力量训练</span></div>'+
+    '<div><b>'+ae+'</b><span>'+(b.aeroType||'爬楼机')+' '+b.aeroMin+'min</span></div>'+
+   '</div>'+
+   '<div class="statrow"><span>日常活动</span><span>'+act+' kcal</span></div>'+
+   '<div class="statrow" style="border-top:1px solid var(--line);padding-top:8px;margin-top:6px"><span><b>今日总消耗</b></span><span><b>'+tot+' kcal</b></span></div>'+
+   '<div class="statrow"><span>今日摄入</span><span>'+r0(bal.intake)+' kcal</span></div>'+
+   '<div class="statrow"><span>热量'+(bal.gap>=0?'盈余':'缺口')+'</span><span style="color:'+(bal.gap>=120?'#ff8a7a':(bal.gap<-400?'#6fd0ff':'#a8e8c2'))+'">'+(bal.gap>=0?'+':'')+r0(bal.gap)+' kcal</span></div>';
+}
+/* ================= AI 管家 ================= */
+function vegGrams(d){
+  let g=0;
+  S.records.filter(x=>x.date===d).forEach(r=>{const f=foodOf(r.name);if(f&&f.role==='veg')g+=r.grams;});
+  return g;
+}
+function countOut7(d){
+  let n=0;
+  lastDays(7,d).forEach(x=>S.records.filter(r=>r.date===x).forEach(r=>{
+    const f=foodOf(r.name);if(f&&(f.role==='cheat'||f.role==='out'))n++;
+  }));
+  return n;
+}
+function gymWeekVol(dayList){
+  let v=0;
+  dayList.forEach(d=>(S.workouts[d]||[]).forEach(g=>{v+=(+g.w||0)*(+g.sets||0)*(+g.reps||0);}));
+  return v;
+}
+function aiReview(d){
+  const rs=S.records.filter(x=>x.date===d);
+  const t=totalsOf(d), g=goalForDate(d), bal=balanceOf(d);
+  const isTrain=dayTypeOf(d)==='train';
+  const gym=S.workouts[d]||[];
+  const items=[];
+  const dietWarn=[]; const trainWarn=[];
+
+  if(rs.length===0&&!gym.length){
+    return {diet:'—',train:'—',items:[{level:'tip',text:'这天还没有记录，先记两条以上，管家才给点评。'}],none:true};
+  }
+  if(rs.length<=2&&rs.length>0&&t.kcal<g.kcal*0.6){
+    items.push({level:'tip',text:'只记了 '+rs.length+' 条、热量才到目标的 '+Math.round(t.kcal/g.kcal*100)+'%，先确认是否漏记（油、零食、饮料最容易漏）。记全了再谈点评。'});
+  }
+
+  // —— 饮食 ——
+  if(rs.length){
+    if(g.p&&t.p<g.p*0.85){
+      const need=Math.max(0,g.p*0.9-t.p);
+      dietWarn.push('蛋白 '+r0(t.p)+' g 只到目标的 '+Math.round(t.p/g.p*100)+'%，差 '+r0(need)+' g：约 '+
+        Math.round(need/0.168)+' g 虾仁 或 '+Math.round(need/0.75)+' g 鸡胸 或 '+Math.round(need*100/75)+' g 蛋白粉'+
+        (isTrain?'，练完那顿优先补。':'，下一餐补上，别拖到第二天。'));
+    }
+    if(isTrain&&g.c&&t.c<g.c*0.8){
+      const need=g.c*0.9-t.c;
+      dietWarn.push('训练日碳水只有 '+r0(t.c)+' g（'+Math.round(t.c/g.c*100)+'%），会影响练前状态和恢复；差 '+r0(need)+' g 约 '+Math.round(need/0.26)+' g 熟米饭，练前 1~2 小时补一半。');
+    }
+    if(g.c&&t.c>g.c*1.15){
+      const over=t.c-g.c;
+      dietWarn.push('碳水超 '+r0(over)+' g（约 '+Math.round(over/0.26)+' g 熟米饭的量），超标多来自主食和水果，下一餐把主食砍掉这部分。');
+    }
+    if(g.f&&t.f>g.f*1.1){
+      const over=t.f-g.f;
+      dietWarn.push('脂肪超 '+r0(over)+' g，相当于 '+Math.round(over*10)+' g 烹调油，炒菜少放一勺、坚果黑巧先停。');
+    }
+    if(vegGrams(d)<250){
+      dietWarn.push('蔬菜只有 '+r0(vegGrams(d))+' g，纤维和饱腹感都偏少，加 200~300 g 西兰花/黄瓜，几乎不占额度。');
+    }
+    if(bal.gap<-1100){
+      dietWarn.push('今天缺口 '+r0(-bal.gap)+' kcal，偏大：吞掉的主要是肌肉和代谢，明天把碳水往上抬 100~150 g。');
+    }else if(bal.gap>150){
+      dietWarn.push('今天比消耗多 '+r0(bal.gap)+' kcal，创口被吃掉了，明天有氧加 20 分钟或主食减 50 g。');
+    }
+    if(countOut7(d)>=2){
+      dietWarn.push('近 7 天外食/欺骗餐 '+countOut7(d)+' 次，钠和油叠加会让体重虚涨，一周控制在 1 次更稳。');
+    }
+  }
+
+  // —— 训练 ——
+  if(isTrain&&!gym.length){
+    trainWarn.push('今天是训练日但没记训练内容：练了忘了记就补一行，真休息了就把类型切成休息日。');
+  }
+  if(gym.length){
+    const sets=gym.reduce((a,x)=>a+(+x.sets||0),0);
+    const names=[...new Set(gym.map(x=>x.name))];
+    if(sets<6) trainWarn.push('总组数只有 '+sets+' 组，量偏小；主项至少 3~4 组、全身 8~12 组更够用。');
+    if(names.length===1&&sets>=3) trainWarn.push('只练了 '+names[0]+' 一个动作，容易漏掉拮抗肌，加一个划船/下拉或深蹲类。');
+    const same={};
+    gym.forEach(x=>{const k=x.name+'|'+x.w;same[k]=(same[k]||0)+1;});
+    const stale=Object.keys(same).find(k=>same[k]>=3);
+    if(stale) trainWarn.push('同一动作同重量已经重复 '+same[stale]+' 次，该做渐进超负荷：加 2.5~5 kg，或次数 +1~2、组数 +1。');
+    const lastW=lastDays(7,d).slice(0,7), prevW=lastDays(14,d).slice(0,7);
+    const vol= gymWeekVol(lastW), pvol=gymWeekVol(prevW);
+    if(pvol>0&&vol<pvol*0.8) trainWarn.push('本周容量 '+Math.round(vol)+' kg，比前一周少 '+Math.round((1-vol/pvol)*100)+'%，连续掉说明疲劳或偷懒，先保训练频率。');
+    if(!isTrain) trainWarn.push('休息日也练了，注意睡眠和蛋白，别把恢复日也练成高强度。');
+  }
+
+  let dietScore='A';
+  if(rs.length){ dietScore=dietWarn.length===0?'A':(dietWarn.length<=2?'B':'C'); }
+  let trainScore='A';
+  if(gym.length){ trainScore=trainWarn.length===0?'A':(trainWarn.length<=2?'B':'C'); }
+  else if(isTrain) trainScore='C'; else trainScore='—';
+
+  items.push(...dietWarn.map(x=>({level:'warn',text:x})),...trainWarn.map(x=>({level:'warn',text:x})),
+    ...(rs.length&&rs.length<=2&&t.kcal<g.kcal*0.6?[]:[]));
+  if(!dietWarn.length&&rs.length) items.push({level:'ok',text:'饮食：蛋白、碳水、脂肪、蔬菜都在线，今天不用改。'});
+  if(!trainWarn.length&&gym.length) items.push({level:'ok',text:'训练：有记录、量够、也在加负荷，保持这个节奏。'});
+  if(!gym.length&&!isTrain) items.push({level:'ok',text:'休息日没练是正常的，恢复也是训练的一部分。'});
+  return {diet:dietScore,train:trainScore,items,thin:(rs.length<=2)};
+}
+function renderAI(){
+  const el=document.getElementById('aiCard'); if(!el)return;
+  const r=aiReview(S.date);
+  const cls=v=>'sc '+(v==='B'?'B':v==='C'?'C':'');
+  el.innerHTML='<h4>'+fmtDate(S.date)+' 管家点评<span class="'+cls(r.diet)+'">饮食 '+r.diet+'</span><span class="'+cls(r.train)+'">训练 '+r.train+'</span></h4>'+
+    r.items.map(it=>'<div class="li '+it.level+'">'+it.text+'</div>').join('');
+}
+function briefText(d){
+  const S_=S;
+  const t=totalsOf(d),g=goalForDate(d),bal=balanceOf(d);
+  const dt=dayTypeOf(d)==='train'?'训练日':'休息日';
+  const lines=[];
+  lines.push('【'+d+' '+dt+'】目标 碳'+g.c+'/蛋'+g.p+'/脂'+g.f+' g（'+Math.round(g.kcal)+' kcal）');
+  lines.push('已摄入 碳'+r0(t.c)+' 蛋'+r0(t.p)+' 脂'+r0(t.f)+' → '+r0(t.kcal)+' kcal；消耗约 '+Math.round(bal.out)+'，'+(bal.gap>=0?'盈余 ':'缺口 ')+Math.abs(r0(bal.gap)));
+  const rs=S.records.filter(x=>x.date===d);
+  lines.push('记录：'+(rs.length?rs.map(r=>r.name+' '+r.grams+'g').join('、'):'无'));
+  const gym=S.workouts[d]||[];
+  lines.push('训练：'+(gym.length?gym.map(g2=>g2.name+' '+g2.w+'kg×'+g2.sets+'组'+(g2.reps?'×'+g2.reps+'次':'')).join('；'):'无'));
+  const lw=latestWeight();
+  if(lw)lines.push('体重：'+r0(lw)+' kg');
+  const r=aiReview(d);
+  lines.push('管家初评：饮食 '+r.diet+' / 训练 '+r.train+'。'+
+    r.items.filter(i=>i.level!=='ok').map(i=>i.text).join(' '));
+  lines.push('请按减脂目标（血压偏高、有脂肪肝）给具体调整建议。');
+  return lines.join('\n');
+}
+
+
+/* ================= 三天循环 / 强度分析 ================= */
+const CYCLE_V1_A='卧推 77.5 5 5\n上斜哑铃 30 3 10\n窄距卧推 60 3 8\n侧平举 12 3 15\n绳索下压 30 2 12';
+function defaultCycle(){
+  return {
+    start:todayStr(),
+    A:'卧推 77.5 5 5\n上斜哑铃 30 3 8\n双杠臂屈伸 0 2 10\n侧平举 12 3 15\n绳索下压 30 2 12',
+    B:'高位下拉 90 4 8\n杠铃划船 75 4 8\n坐姿绳索划船 60 3 12\n面拉 30 3 15\n弯举 15 3 10',
+    C:'器械深蹲 200 3 8\n罗马尼亚硬拉 105 3 8\n腿弯举 50 2 12\n提踵 100 2 15\n平板支撑 0 3 45'
+  };
+}
+const MUS_RULES=[
+  [/罗马尼亚|直腿硬拉|腿弯举|腿屈伸|腿举|哈克|深蹲|提踵|箭步/, '腿'],
+  [/硬拉|下拉|引体|划船/, '背'],
+  [/上斜|卧推|飞鸟|夹胸|双杠|俯卧撑/, '胸'],
+  [/推举|侧平举|面拉|耸肩|反向飞鸟/, '肩'],
+  [/弯举|下压|臂屈伸|三头|二头/, '臂'],
+  [/平板|卷腹|支撑|腹/, '核心']
+];
+function muscleOf(n){
+  for(const [re,m] of MUS_RULES){if(re.test(n))return m;}
+  return '其他';
+}
+const MUS_TARGET={胸:[12,20],背:[14,22],腿:[12,20],肩:[8,16],臂:[6,12],核心:[4,10],其他:[0,99]};
+function diffDays(a,b){
+  const A=new Date(a+'T00:00:00'),B=new Date(b+'T00:00:00');
+  return Math.round((B-A)/86400000);
+}
+function cycleKeys(){return ['A','B','C'];}
+function cycleIndexOn(d){
+  if(!S.cycle||!S.cycle.start)return 0;
+  const n=diffDays(S.cycle.start,d);
+  return ((n%3)+3)%3;
+}
+function cycleItemList(k){
+  return parseGym((S.cycle&&S.cycle[k])||'').map(x=>Object.assign({},x,{muscle:muscleOf(x.name)}));
+}
+function liftBaseOf(name){
+  const st=S.strength||{};
+  if(/下拉|引体/.test(name))return {key:'pull',w:st.pull,label:'高位下拉'};
+  if(/深蹲|哈克|腿举/.test(name))return {key:'squat',w:st.squat,label:'器械深蹲'};
+  if(/卧推|卧推/.test(name)&&!/窄距/.test(name))return {key:'bench',w:st.bench,label:'卧推'};
+  if(/窄距卧推/.test(name))return {key:'bench',w:st.bench,label:'卧推'};
   return null;
 }
+function gradeOf(key,w,bw){
+  // 用估 1RM / 体重 分级，比"做组重量/体重"更靠近通用标准
+  const cut={bench:[0.75,1.0,1.25],pull:[0.8,1.05,1.35],squat:[1.2,1.7,2.2]}[key]||[0.75,1.0,1.25];
+  const ratio=bw?w/bw:0;
+  const lv=['新手','初级','中级','高级'];
+  let i=0;while(i<3&&ratio>=cut[i])i++;
+  return {ratio,level:lv[i],i};
+}
+function strengthSummary(){
+  const st=S.strength||{bench:80,pull:90,squat:200,reps:8};
+  const bw=(+bodyOf().w)||latestWeight()||100;
+  const reps=st.reps||8;
+  const mk=(key,w)=>{
+    const e1=w*(1+reps/30);
+    const g=gradeOf(key,e1,bw);
+    return {label:{bench:'卧推',pull:'高位下拉',squat:'器械深蹲'}[key],w,reps,e1,g,pct:w/e1};
+  };
+  return {bw,bench:mk('bench',st.bench,reps),pull:mk('pull',st.pull,reps),squat:mk('squat',st.squat,reps)};
+}
+function setStatus(v,range){
+  if(v<range[0])return 'low';
+  if(v>range[1])return 'high';
+  return 'ok';
+}
+function cycleAllItems(){
+  return cycleKeys().reduce((a,k)=>a.concat(cycleItemList(k)),[]);
+}
+function cycleVolumeAll(){
+  const byM={};let total=0;
+  cycleAllItems().forEach(x=>{byM[x.muscle]=(byM[x.muscle]||0)+(+x.sets||0);total+=(+x.sets||0);});
+  return {byM,total};
+}
+function cycleAnalysis(k){
+  const items=cycleItemList(k);
+  const byM={};let total=0;
+  items.forEach(x=>{byM[x.muscle]=(byM[x.muscle]||0)+(+x.sets||0);total+=(+x.sets||0);});
+  const inten=items.filter(x=>x.w>0).map(x=>{
+    const base=liftBaseOf(x.name);
+    const reps=x.reps|| (S.strength&&S.strength.reps)||8;
+    const baseReps=(S.strength&&S.strength.reps)||8;
+    const pct=base? x.w/(base.w*(1+baseReps/30)) : null;   // 相对你自己基准 1RM 的强度
+    return {name:x.name,w:x.w,sets:x.sets,reps,pct,match:!!base};
+  });
+  return {items,byM,total,inten};
+}
+function cycleAdvice(){
+  const advs=[];
+  const st=strengthSummary();
+  const items=cycleAllItems();
+  const vol=cycleVolumeAll();
+  const anal={items,byM:vol.byM,total:vol.total,inten:cycleKeys().reduce((a,k)=>a.concat(cycleAnalysis(k).inten),[])};
+  const has=n=>items.some(x=>new RegExp(n).test(x.name));
 
-// 渲染主入口
+  // ① 相对力量短板
+  const ranks=[['胸',st.bench.g,st.bench],['背',st.pull.g,st.pull],['腿',st.squat.g,st.squat]].sort((a,b)=>a[1].i-b[1].i);
+  const weak=ranks[0];
+  if(weak[1].i<=2){
+    const r=MUS_TARGET[weak[0]]||[0,99];
+    const cur=(vol.byM[weak[0]]||0)*2;
+    const base='相对力量最弱的是'+weak[0]+'（'+weak[2].label+' 估 1RM 约 '+weak[1].ratio.toFixed(2)+' 倍体重 · '+weak[1].level+'）：';
+    if(cur>r[1]) advs.push(base+'已经堆到 '+cur+' 组/周，别再堆量，改成拆两次练——一次 5×5 重、一次 3×8 轻变式，总量不变、频率翻倍。');
+    else if(cur<r[0]) advs.push(base+'组数也不够，加到一周 '+(r[0]+2)+' 组，拆两次练（5×5 重 + 3×8 变式）。');
+    else advs.push(base+'总量和频率都够（三天循环一周跑两轮，等于每部位练两次），维持这个量，每两周给主项加 2.5 kg 或 +1 次就行。');
+  }
+  // ② 肌群周容量
+  Object.keys(anal.byM).forEach(m=>{
+    const per=anal.byM[m], weekly=per*2, r=MUS_TARGET[m]||[0,99];
+    if(m==='其他')return;
+    if(setStatus(weekly,r)==='low') advs.push(m+'一周只有 '+weekly+' 组（推荐 '+r[0]+'~'+r[1]+' 组），加 '+(r[0]-weekly)+' 组，优先塞进'+(m==='胸'?'推日':'这一循环的主项日')+'。');
+    if(setStatus(weekly,r)==='high') advs.push(m+'一周 '+weekly+' 组，超过推荐 '+r[1]+' 组，减掉 '+(weekly-r[1])+' 组，把恢复留给弱项。');
+  });
+  // ③ 动作模式缺失
+  if(!has('划船')) advs.push('背部只有垂直拉、没有水平拉：加杠铃划船或坐姿绳索划船 4×8，背厚度和肩稳定都受益。');
+  if(!has('侧平举|推举')) advs.push('肩一个动作都没有：加侧平举 3×15 或哑铃推举 3×10，肩宽和推的稳定性靠它。');
+  if(!has('腿弯举|罗马尼亚|直腿硬拉')) advs.push('腿部只有蹲类、没有后链：加罗马尼亚硬拉 3×8 或腿弯举 3×12，护膝护腰。');
+  if(!has('平板|卷腹|腹')) advs.push('核心没安排：平板支撑 3×45 秒或卷腹 3×20，大重量下核心是安全阀。');
+  // ④ 强度过高
+  const heavy=anal.inten.filter(x=>x.match&&x.pct>=0.9);
+  if(heavy.length) advs.push(heavy[0].name+' 已经到 '+(heavy[0].pct*100).toFixed(0)+'% 基准强度，血压偏高时别在这个档位反复怼，降到 85% 左右、RPE 8 收工。');
+  // ⑤ 单次组数
+  if(anal.total>48) advs.push('一个循环共 '+anal.total+' 组（3 天），按一周跑两轮就是 '+(anal.total*2)+' 组，偏多：每天压到 14~16 组，砍孤立动作、保主项。');
+  else if(anal.total>0&&anal.total<27) advs.push('一个循环只有 '+anal.total+' 组，偏小：每天 14~16 组才够，主项先补到 3~4 组。');
+  return advs;
+}
+function renderCycleAna(){
+  const el=document.getElementById('cycleAna'); if(!el)return;
+  if(!S.cycle)S.cycle=defaultCycle();
+  const keys=cycleKeys();
+  const idx=cycleIndexOn(S.date);
+  const dateLine='循环第 '+(diffDays(S.cycle.start,S.date)>=0?diffDays(S.cycle.start,S.date)+1:1)+' 天';
+  const anal=cycleAnalysis(keys[idx]);
+  const vol=cycleVolumeAll();
+  const st=strengthSummary();
+  const rows=Object.keys(vol.byM).map(m=>{
+    const per=anal.byM[m]||0, tot=vol.byM[m]||0, weekly=tot*2, r=MUS_TARGET[m]||[0,99];
+    const stt=setStatus(weekly,r);
+    const col=stt==='ok'?'#3ddc84':(stt==='low'?'#ffb84a':'#ff8a7a');
+    const pct=Math.min(100,weekly/Math.max(1,r[1])*100);
+    const lo=Math.min(100,r[0]/Math.max(1,r[1])*100);
+    return '<div class="murow"><span class="nm">'+m+'</span>'+
+      '<span class="track"><i style="width:'+pct+'%;background:'+col+';opacity:.85"></i><u style="left:'+lo+'%"></u></span>'+
+      '<span class="num">'+weekly+' / '+r[0]+'~'+r[1]+'</span>'+
+      '<span class="tag2 '+(stt==='ok'?'ok':(stt==='low'?'lo':'hi'))+'">'+(stt==='ok'?'合适':(stt==='low'?'偏少':'偏多'))+'</span></div>';
+  }).join('');
+  const dayTot=Object.values(anal.byM||{}).reduce((a,b)=>a+b,0);
+  const inten=anal.inten.filter(x=>x.match).map(x=>{
+    const lv=x.pct>=0.9?'极限':(x.pct>=0.8?'重':(x.pct>=0.65?'中':'轻'));
+    const c=x.pct>=0.9?'#ff8a7a':(x.pct>=0.8?'#ffcf8a':'#8fa79a');
+    return '<div style="display:flex;justify-content:space-between;font-size:11.5px;color:#7b9384;padding:2px 0">'+
+      '<span>'+x.name+' '+x.w+'kg ×'+x.reps+'</span><span style="color:'+c+'">'+(x.pct*100).toFixed(0)+'% · '+lv+'</span></div>';
+  }).join('');
+  const adv=cycleAdvice();
+  el.innerHTML='<div class="card" style="padding:13px;font-size:12.5px;line-height:1.9">'+
+    '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">'+
+      '<b>今日：'+keys[idx]+' 日</b><span style="font-size:11px;color:#8fa79a">'+dateLine+'</span></div>'+
+    (rows||'<div style="color:#61785f">这一天还没排动作，展开下面编辑一下</div>')+
+    '<div style="margin-top:8px;border-top:1px solid var(--line);padding-top:8px">'+inten+'</div>'+
+    '<div class="chip3"><div><b>'+st.bench.g.ratio.toFixed(2)+'×</b>卧推 '+st.bench.g.level+'</div>'+
+      '<div><b>'+st.pull.g.ratio.toFixed(2)+'×</b>下拉 '+st.pull.g.level+'</div>'+
+      '<div><b>'+st.squat.g.ratio.toFixed(2)+'×</b>深蹲 '+st.squat.g.level+'</div></div>'+
+    '<div style="margin-top:9px;margin-bottom:5px;color:#a8e8c2">【下一循环怎么调】</div>'+
+    (adv.length?adv.map(x=>'<div style="font-size:12px;line-height:1.85;color:#e2efe7;padding-left:13px;position:relative"><span style="position:absolute;left:0;color:#3ddc84">·</span>'+x+'</div>').join('')
+      :'<div class="ok" style="color:#a8e8c2;font-size:12px">循环排得挺均衡，强度也在合理区间，这一轮不用改，保持渐进加负荷就行。</div>')+
+    '</div>';
+}
+
+/* ================= 渲染 ================= */
 function render(){
-  const wrap = document.getElementById("pageWrap");
-  document.getElementById("toggleDay").innerText = setting.isTrainDay ? "训练日" : "休息日";
-  document.getElementById("dateText").innerText = getDayStr();
-  const todayKey = getTodayKey();
-  const todayFood = foodList.filter(it=>it.dateKey === todayKey);
-  const todayTrain = trainList[todayKey] || [];
+  {const wrap=document.getElementById('menuWrap');
+   if(wrap)wrap.classList.toggle('hide',!!S.menuApplied||!S.records.some(r=>r.date===S.date));}
+  const t=sumToday(),g=goal(),l=lefts();
+  document.getElementById('dateText').textContent=S.date.slice(5)+' '+wdOf(S.date);
+  document.querySelectorAll('#daytype button').forEach(b=>b.classList.toggle('on',b.dataset.t===S.day));
+  document.getElementById('eatKcal').textContent=r0(t.kcal);
+  document.getElementById('goalKcal').textContent=g.kcal?r0(g.kcal):'--';
+  document.getElementById('leftKcal').textContent=g.kcal?r0(l.kcal):'--';
+  const pct=g.kcal?Math.min(1,Math.max(0,t.kcal/g.kcal)):0;
+  const arc=document.getElementById('ringArc');
+  arc.setAttribute('stroke-dashoffset',String(97.4*(1-pct)));
+  arc.setAttribute('stroke',pct>1?'#ff6b6b':(pct>0.85?'#ffb84a':'#3ddc84'));
 
-  if(currentPage === "today"){
-    let sumC = todayFood.reduce((a,b)=>a+b.c*b.g/100,0);
-    let sumP = todayFood.reduce((a,b)=>a+b.p*b.g/100,0);
-    let sumF = todayFood.reduce((a,b)=>a+b.f*b.g/100,0);
-    wrap.innerHTML = `
-      <div class="row">
-        <div class="stat carb"><div>${sumC.toFixed(1)}</div>碳水</div>
-        <div class="stat prot"><div>${sumP.toFixed(1)}</div>蛋白</div>
-        <div class="stat fat"><div>${sumF.toFixed(1)}</div>脂肪</div>
-      </div>
-      <div class="card">
-        <input id="foodInput" placeholder="例：炒鸡胸肉 150g / 菠菜 200g">
-        <div class="row">
-          <button class="btn-green" id="addFood">添加</button>
-          <button class="btn-gray" id="voiceFood">语音录入</button>
-        </div>
-      </div>
-      <div class="card">
-        <h3>今日饮食记录</h3>
-        ${todayFood.length === 0 ? `<div class="hint">暂无记录</div>` : todayFood.map((it,i)=>`
-          <div>${it.name} ${it.g}g | C:${(it.c*it.g/100).toFixed(1)} P:${(it.p*it.g/100).toFixed(1)} F:${(it.f*it.g/100).toFixed(1)}
-            <button class="btn-red del-food" data-idx="${i}">删除</button>
-          </div>
-        `).join("")}
-      </div>
-    `;
-    document.getElementById("addFood").onclick = ()=>{
-      const txt = document.getElementById("foodInput").value;
-      const m = txt.match(/(.+?)\s*(\d+)/);
-      if(!m) return alert("格式：名字 + 克数");
-      const fd = matchFood(m[1]);
-      if(!fd) return alert("没有匹配到食材");
-      foodList.push({...fd,g:+m[2],dateKey:todayKey});
-      saveFood();render();
+  const setM=(k,val,goalV)=>{
+    const bar=document.getElementById(k+'Bar');
+    bar.style.width=(goalV?Math.min(100,val/goalV*100):0)+'%';
+    if(goalV&&val>goalV)bar.style.background='#ff6b6b';
+    document.getElementById(k+'Sub').textContent='已摄入 '+r0(val)+' g';
+    document.getElementById(k+'Left').textContent=goalV?('剩余 '+r0(goalV-val)+' g'):'目标未设置';
+    document.getElementById(k+'Txt').textContent=goalV?(r0(val)+' / '+r0(goalV)+' g'):(r0(val)+' g');
+  };
+  setM('c',t.c,g.c);setM('p',t.p,g.p);setM('f',t.f,g.f);
+
+  document.getElementById('gC').value=g.c??'';
+  document.getElementById('gP').value=g.p??'';
+  document.getElementById('gF').value=g.f??'';
+  const P=PHASES[S.phase];
+  const hintEl2=document.getElementById('restHint');
+  if(hintEl2)hintEl2.textContent='当前 '+P.name+'：训练日 '+(S.goals[S.phase].train.c??'--')+' / '+(S.goals[S.phase].train.p??'--')+' / '+(S.goals[S.phase].train.f??'--')+'，休息日 '+(S.goals[S.phase].rest.c??'--')+' / '+(S.goals[S.phase].rest.p??'--')+' / '+(S.goals[S.phase].rest.f??'--')+'（改哪天的数据，先把顶上的类型切过去）';
+  document.querySelectorAll('#phaseSel button').forEach(b=>b.classList.toggle('on',b.dataset.p===S.phase));
+  const hintEl=document.getElementById('calHint');
+  if(hintEl){
+    hintEl.innerHTML = (S.date===todayStr())
+      ? '<span style="color:#5f766a">碳水←蓝 · 蛋白←绿 · 脂肪←橙，条满就是额度到顶</span>'
+      : '<span style="color:#ffcf8a">补记模式：'+fmtDate(S.date)+'，记的内容会算到这一天</span>';
+  }
+
+  renderBudget();
+
+  const list=document.getElementById('log');
+  const rows=S.records.filter(x=>x.date===S.date).slice().reverse();
+  if(!rows.length){list.innerHTML='<div class="empty"><b>今天还没记录</b>说一句「燕麦50克 鸡蛋3个」就记上了</div>';}
+  else{
+    list.innerHTML=rows.map(r=>{
+      const m=macros(r);
+      return `<li><span class="n"><span>${r.name} · ${r.grams}g</span><em>碳 ${r0(m.c)} · 蛋 ${r0(m.p)} · 脂 ${r0(m.f)} · ${r0(m.c*4+m.p*4+m.f*9)} kcal</em></span><button class="del" data-id="${r.id}"><span>删</span></button></li>`;
+    }).join('');
+  }
+  list.querySelectorAll('.del').forEach(b=>b.onclick=()=>{
+    S.records=S.records.filter(x=>x.id!==b.dataset.id);save();render();toast('已删除');
+  });
+  const bal=balanceOf(S.date);
+  const bt=document.getElementById('balTxt');
+  if(bt){
+    bt.textContent=(bal.gap>=0?'+':'')+r0(bal.gap)+' kcal';
+    bt.style.color=bal.gap>120?'#ff8a7a':(bal.gap<-400?'#6fd0ff':'#a8e8c2');
+    document.getElementById('balSub').textContent='消耗 '+Math.round(bal.out)+' · 目标 '+(g.kcal?r0(g.kcal):'--')+' kcal（'+(dayTypeOf(S.date)==='train'?'训练日':'休息日')+'）';
+  }
+  const b=bodyOf();
+  const setV=(id,v)=>{const e=document.getElementById(id);if(e&&document.activeElement!==e)e.value=v;};
+  setV('bW',b.w);setV('bH',b.h);setV('bA',b.age);setV('bFR',b.fRest);setV('bFT',b.fTrain);
+  const bm=Math.round(bmr());
+  const bmEl=document.getElementById('bBmr'); if(bmEl)bmEl.value=bm;
+  renderSwap();renderBook();renderHistory();renderPresets();renderOut();renderWeights();renderWeekly();renderGym();renderSearch();renderAI();renderGymChips();renderCycleAna();renderStrength();renderMenu();renderBurn();
+}
+
+let openDate=null;
+function renderHistory(){
+  const map={};
+  S.records.forEach(r=>{(map[r.date]=map[r.date]||[]).push(r);});
+  const dates=Object.keys(map).sort().reverse();
+  const el=document.getElementById('dataList');
+  if(!el)return;
+  if(!dates.length){el.innerHTML='<div class="empty"><b>还没有历史记录</b>记上几天，这里会按日期倒序列出来</div>';return;}
+  el.innerHTML=dates.map(d=>{
+    const rs=map[d];const t={c:0,p:0,f:0};
+    rs.forEach(x=>{const m=macros(x);t.c+=m.c;t.p+=m.p;t.f+=m.f;});
+    const kcal=t.c*4+t.p*4+t.f*9;
+    const open=(openDate===d);
+    let detail='';
+    if(open){
+      const ev=evaluate(d);
+      detail='<div style="margin-top:9px;border-top:1px solid var(--line);padding-top:8px">'+
+        rs.map(x=>{const m=macros(x);return '<div style="font-size:12px;color:var(--sub);line-height:1.95">'+x.name+' · '+x.grams+'g <span style="color:#5f766a">（碳 '+r0(m.c)+' 蛋 '+r0(m.p)+' 脂 '+r0(m.f)+'）</span></div>';}).join('')+
+        '<div style="margin-top:9px;font-size:12px;line-height:1.95;color:#a8e8c2">'+
+          ev.lines.map(l=>'<div>'+l+'</div>').join('')+
+        '</div>'+
+        '<div class="addrow" style="margin-top:10px"><button data-fill="'+d+'">补记这天</button></div>'+
+      '</div>';
     }
-    document.getElementById("voiceFood").onclick = ()=>startVoice(t=>{
-      document.getElementById("foodInput").value = t;
-    })
-    document.querySelectorAll(".del-food").forEach(b=>b.onclick=()=>{
-      foodList.splice(+b.dataset.idx,1);saveFood();render();
-    })
-  }else if(currentPage === "menu"){
-    wrap.innerHTML = `
-      <input class="search" id="searchFood" placeholder="搜索食材、品牌">
-      <div class="tag-scroll">
-        ${["全部","veg","meat","sea","fruit","staple","fast"].map((t,i)=>`<div class="tag ${i===0?'active':''}">${t}</div>`).join("")}
-      </div>
-      <div id="foodListWrap">
-        ${foodLib.map(f=>`
-          <div class="food-card">
-            <b>${f.name}</b> <span class="hint">${f.note||""}</span>
-            <div>每100g：碳${f.c} 蛋白${f.p} 脂肪${f.f}</div>
-            <button class="btn-green addMenu" data-name="${f.name}">添加100g</button>
-          </div>
-        `).join("")}
-      </div>
-    `;
-    document.querySelectorAll(".addMenu").forEach(b=>b.onclick=()=>{
-      const fd = foodLib.find(x=>x.name === b.dataset.name);
-      foodList.push({...fd,g:100,dateKey:todayKey});saveFood();render();
-    })
-  }else if(currentPage === "body"){
-    wrap.innerHTML = `
-      <div class="card">
-        <h3>训练记录</h3>
-        <textarea id="trainInput" placeholder="卧推 80 5 5"></textarea>
-        <div class="row">
-          <button class="btn-green" id="addTrain">加入今天</button>
-          <button class="btn-gray" id="voiceTrain">语音记训练</button>
-          <button class="btn-red" id="clearTrain">清空</button>
-        </div>
-        <div class="hint">${todayTrain.length ? todayTrain.map(x=>`${x.name} ${x.w}kg ${x.g}组${x.r}次`).join("<br>") : "今天还没记录训练"}</div>
-      </div>
-      <div class="card">
-        <h3>消耗估算（爬楼机40min）</h3>
-        <div>基础代谢：${BMR_BASE.toFixed(0)} kcal</div>
-        <div>训练日叠加爬楼机消耗：~420 kcal</div>
-      </div>
-    `;
-    document.getElementById("voiceTrain").onclick = ()=>startVoice(t=>document.getElementById("trainInput").value = t);
-  }else{
-    wrap.innerHTML = `<div class="card">页面占位，后续扩展</div>`
+    return '<div class="card" data-d="'+d+'" style="margin-bottom:8px;cursor:pointer">'+
+      '<div style="display:flex;justify-content:space-between;align-items:center">'+
+        '<span style="font-size:14px;font-weight:600">'+(d===todayStr()?'今天 · ':'')+d+'<span style="font-size:11px;font-weight:400;color:#8fa79a;margin-left:6px">'+wdOf(d)+'</span></span>'+
+        '<span style="font-size:11.5px;color:var(--sub)">'+rs.length+' 条'+(open?' · 收起':' · 展开')+'</span>'+
+      '</div>'+
+      '<div style="font-size:12px;color:var(--sub);margin-top:5px">碳 '+r0(t.c)+' · 蛋 '+r0(t.p)+' · 脂 '+r0(t.f)+' · '+r0(kcal)+' kcal</div>'+
+      detail+
+    '</div>';
+  }).join('');
+  el.querySelectorAll('[data-d]').forEach(n=>n.onclick=(e)=>{
+    if(e.target.dataset.fill)return;
+    openDate=(openDate===n.dataset.d)?null:n.dataset.d;
+    renderHistory();
+  });
+  el.querySelectorAll('[data-fill]').forEach(b=>b.onclick=(e)=>{
+    e.stopPropagation();
+    const d=b.dataset.fill;
+    S.date=d; S.day=dayTypeOf(d);
+    if(!S.dayOf)S.dayOf={};
+    if(!S.dayOf[d])S.dayOf[d]=S.day;
+    save();render();switchTab('home');
+    toast('已切到 '+d+'，可以补记了');
+  });
+}
+function switchTab(name){
+  document.querySelectorAll('#tabs button').forEach(x=>x.classList.toggle('on',x.dataset.tab===name));
+  ['home','plan','menu','body','book','set'].forEach(k=>{const el=document.getElementById('tab-'+k);if(el)el.classList.toggle('hide',k!==name);});
+}
+function renderBook(){
+  const el=document.getElementById('bookList');
+  const p=S.plans[S.date];
+  if(!p||!p.length){el.innerHTML='<div class="empty" style="margin-top:8px">还没有保存的食谱，去「方案」页生成一套</div>';}
+  else{
+    const tot={c:0,p:0,f:0};
+    p.forEach(x=>{const m=macros(x);tot.c+=m.c;tot.p+=m.p;tot.f+=m.f;});
+    el.innerHTML=`<li><span class="n"><span>${S.date} 的食谱</span><em>${p.map(x=>x.name+' '+x.grams+'g').join('、')}</em><em>合计 碳 ${r0(tot.c)} · 蛋 ${r0(tot.p)} · 脂 ${r0(tot.f)}</em></span></li>`;
+  }
+  const hist=document.getElementById('history');
+  const dates=Object.keys(S.plans).sort().reverse().slice(0,7);
+  if(!dates.length){hist.innerHTML='<div class="empty">暂无历史食谱</div>';return;}
+  hist.innerHTML=dates.map(d=>{
+    const items=S.plans[d];const tot={c:0,p:0,f:0};
+    items.forEach(x=>{const m=macros(x);tot.c+=m.c;tot.p+=m.p;tot.f+=m.f;});
+    return `<div class="card" style="margin-bottom:8px;font-size:12.5px;line-height:1.8">
+      <div style="color:var(--text);font-weight:600;margin-bottom:4px"><span>${d}</span></div>
+      <div style="color:var(--sub)">${items.map(x=>x.name+' '+x.grams+'g').join('、')}</div>
+      <div style="color:#61785f;font-size:11.5px;margin-top:4px">碳 ${r0(tot.c)} · 蛋 ${r0(tot.p)} · 脂 ${r0(tot.f)}</div>
+    </div>`;
+  }).join('');
+}
+
+
+function renderStrength(){
+  const st=S.strength||{bench:80,pull:90,squat:200,reps:8};
+  const set=(id,v)=>{const e=document.getElementById(id);if(e&&document.activeElement!==e)e.value=v;};
+  set('sB',st.bench);set('sP',st.pull);set('sS',st.squat);set('sR',st.reps);
+  set('sBW',(bodyOf().w||latestWeight()||100));
+  set('sBR',st.bench?+(st.bench/((bodyOf().w||latestWeight()||100))).toFixed(2):'');
+  const ae=document.getElementById('bAero');if(ae)ae.value=bodyOf().aeroType||'爬楼机';
+  const am=document.getElementById('bAeroMin');if(am)am.value=bodyOf().aeroMin||40;
+  const ak=document.getElementById('bAeroKcal');if(ak)ak.value=aeroKcal(S.date);
+  const s=strengthSummary();
+  const out=document.getElementById('strOut');
+  if(out)out.innerHTML='估 1RM：卧推 '+Math.round(s.bench.e1)+' · 下拉 '+Math.round(s.pull.e1)+' · 深蹲 '+Math.round(s.squat.e1)+' kg。'+
+    '等级＝估 1RM ÷ 体重（卧推 0.75/1.0/1.25、下拉 0.8/1.05/1.35、器械深蹲 1.2/1.7/2.2 为新手/初级/中级/高级分界）。器械深蹲等效自由深蹲约 ×0.6~0.7。';
+  if(S.cycle){
+    const cs=document.getElementById('cycStart');if(cs&&document.activeElement!==cs)cs.value=S.cycle.start;
+    ['A','B','C'].forEach(k=>{const e=document.getElementById('cyc'+k);if(e&&document.activeElement!==e)e.value=(S.cycle[k]||'');});
+    const ct=document.getElementById('cycToday');if(ct)ct.textContent='今天：'+cycleKeys()[cycleIndexOn(S.date)]+' 日';
   }
 }
-document.getElementById("toggleDay").onclick = ()=>{setting.isTrainDay = !setting.isTrainDay;saveSetting();render()}
-render();
+
+/* ================= 交互 ================= */
+document.querySelectorAll('#tabs button').forEach(b=>b.onclick=()=>{
+  switchTab(b.dataset.tab);
+  if(b.dataset.tab==='plan'){renderPlans();renderOut();}
+  if(b.dataset.tab==='body'){renderWeights();renderWeekly();renderGym();}
+});
+/* 体重记录 */
+document.getElementById('wDate').value=todayStr();
+document.getElementById('wAdd').onclick=()=>{
+  const d=document.getElementById('wDate').value, kg=parseFloat(document.getElementById('wKg').value);
+  if(!/^\d{4}-\d{2}-\d{2}$/.test(d)){toast('先选日期');return;}
+  if(!kg||kg<30||kg>250){toast('体重填 30~250 kg');return;}
+  if(!S.weights)S.weights=[];
+  S.weights=S.weights.filter(x=>x.d!==d);
+  S.weights.push({d,kg});
+  save();
+  const b=bodyOf();b.w=kg;            // 体重变了，BMR/消耗跟着更新
+  render();
+  toast('已记 '+d+' '+kg+' kg');
+};
+/* 训练记录 */
+document.getElementById('gymAdd').onclick=()=>{
+  const t=document.getElementById('gymTxt').value.trim();
+  if(!t){toast('写一行：卧推 80 5 5');return;}
+  const gs=parseGym(t.replace(/\n/g,'\n'));
+  if(!gs.length){toast('没看懂，格式：动作 重量 组 次');return;}
+  if(!S.workouts)S.workouts={};
+  S.workouts[S.date]=(S.workouts[S.date]||[]).concat(gs);
+  document.getElementById('gymTxt').value='';
+  save();render();
+  toast('已记 '+gs.map(fmtGym).join('；'));
+};
+document.getElementById('gymClear').onclick=()=>{document.getElementById('gymTxt').value='';};
+document.getElementById('gymMic').onclick=()=>{
+  if(!rec){toast('这台设备不支持语音识别，用输入框打字吧');return;}
+  if(listening){stopRec();toast('已结束语音录入');return;}
+  voiceMode='gym';
+  try{rec.start();}catch(e){toast('启动语音失败：'+e.message);}
+};
+/* 身体参数 */
+[['bW','w'],['bH','h'],['bA','age'],['bFR','fRest'],['bFT','fTrain']].forEach(([id,k])=>{
+  const el=document.getElementById(id);
+  el.onchange=()=>{
+    const v=parseFloat(el.value); if(!v&&v!==0)return;
+    const b=bodyOf(); b[k]=v; save(); render();
+    toast('已更新：基础代谢约 '+Math.round(bmr())+' kcal，训练日总消耗约 '+Math.round(tdeeOf(S.date))+' kcal');
+  };
+});
+document.getElementById('bAero').onchange=()=>{bodyOf().aeroType=document.getElementById('bAero').value;save();render();};
+document.getElementById('bAeroMin').onchange=()=>{const v=parseFloat(document.getElementById('bAeroMin').value);if(v&&v>0)bodyOf().aeroMin=v;save();render();};
+
+document.getElementById('datebtn').onclick=()=>{
+  const d=prompt('要记哪一天？（格式 2026-12-01）',S.date);
+  if(d&&/^\d{4}-\d{2}-\d{2}$/.test(d)){S.date=d;save();render();}
+};
+document.querySelectorAll('#daytype button').forEach(b=>b.onclick=()=>{
+  S.day=b.dataset.t;
+  if(!S.dayOf)S.dayOf={};
+  S.dayOf[S.date]=b.dataset.t;
+  save();render();toast('已把 '+S.date+' 记为'+(b.dataset.t==='train'?'训练日':'休息日'));
+});
+document.getElementById('add').onclick=()=>{
+  const txt=document.getElementById('txt').value.trim();
+  if(!txt){toast('先说或输一句，比如「燕麦50克 鸡蛋3个」');return;}
+  const items=parse(txt);
+  if(!items.length){toast('没认出食材，检查名称是否在食材库');return;}
+  items.forEach(addRecord);document.getElementById('txt').value='';render();
+  const l=lefts();
+  toast(`已记 ${items.map(i=>i.name+i.grams+'g').join('、')}；碳水${l.c>=0?'剩':'超'}${r0(Math.abs(l.c))}g，蛋白${l.p>=0?'剩':'超'}${r0(Math.abs(l.p))}g，脂肪${l.f>=0?'剩':'超'}${r0(Math.abs(l.f))}g`);
+};
+document.getElementById('copyPrev').onclick=()=>{
+  const prev=[...new Set(S.records.map(r=>r.date))].filter(x=>x<S.date).sort().reverse()[0];
+  if(!prev){toast('还没有更早的记录可以照抄');return;}
+  const src=S.records.filter(r=>r.date===prev);
+  if(!src.length){toast(prev+' 没有记录');return;}
+  src.forEach(r=>S.records.push({id:Date.now()+Math.random().toString(16).slice(2,6),date:S.date,name:r.name,grams:r.grams}));
+  save();render();toast('已照 '+prev+' 记了 '+src.length+' 条');
+};
+document.getElementById('copyPlan').onclick=()=>{
+  const txt=briefText(S.date);
+  const done=()=>toast('简报已复制，去豆包里粘给我就行');
+  if(navigator.clipboard&&navigator.clipboard.writeText){
+    navigator.clipboard.writeText(txt).then(done,()=>fallbackCopy(txt,done));
+  }else fallbackCopy(txt,done);
+};
+function fallbackCopy(txt,cb){
+  const ta=document.createElement('textarea');ta.value=txt;ta.style.position='fixed';ta.style.opacity='0';
+  document.body.appendChild(ta);ta.select();
+  try{document.execCommand('copy');cb();}catch(e){toast('复制失败，长按下面文字手动复制');}
+  document.body.removeChild(ta);
+}
+document.getElementById('cycSave').onclick=()=>{
+  if(!S.cycle)S.cycle=defaultCycle();
+  S.cycle.start=document.getElementById('cycStart').value||todayStr();
+  ['A','B','C'].forEach(k=>{S.cycle[k]=document.getElementById('cyc'+k).value;});
+  save();renderCycleAna();renderStrength();toast('循环已保存，今日是 '+cycleKeys()[cycleIndexOn(S.date)]+' 日');
+};
+document.getElementById('cycFill').onclick=()=>{
+  const k=cycleKeys()[cycleIndexOn(S.date)];
+  const list=cycleItemList(k);
+  if(!list.length){toast(k+' 日还没排动作，展开编辑一下');return;}
+  if(!S.workouts)S.workouts={};
+  const cur=S.workouts[S.date]||[];
+  const key=g=>g.name.trim();
+  const have=new Set(cur.map(key));
+  const add=list.map(x=>({name:x.name,w:x.w,sets:x.sets,reps:x.reps})).filter(g=>!have.has(key(g)));
+  if(!add.length){toast('今天这几个动作已经记过了，不重复加');return;}
+  S.workouts[S.date]=cur.concat(add);
+  save();render();toast('已追加 '+k+' 日 '+add.length+' 个动作（原有 '+cur.length+' 条保留）');
+};
+document.getElementById('cycStart').onchange=()=>{
+  if(!S.cycle)S.cycle=defaultCycle();
+  S.cycle.start=document.getElementById('cycStart').value||todayStr();
+  save();renderCycleAna();renderStrength();
+};
+[['sB','bench'],['sP','pull'],['sS','squat'],['sR','reps']].forEach(([id,k])=>{
+  const el=document.getElementById(id);
+  if(!el)return;
+  el.onchange=()=>{
+    const v=parseFloat(el.value);
+    if(!v&&v!==0)return;
+    if(!S.strength)S.strength={bench:80,pull:90,squat:200,reps:8};
+    S.strength[k]=v;save();renderStrength();renderCycleAna();
+    toast('基准已更新');
+  };
+});
+document.getElementById('q').oninput=renderSearch;
+{const mq=document.getElementById('menuQ');if(mq)mq.oninput=()=>{menuKw=mq.value;renderMenu();};}
+document.getElementById('clear').onclick=()=>{document.getElementById('txt').value='';};
+document.getElementById('jumpBtn').onclick=()=>{
+  const v=document.getElementById('jumpDate').value;
+  if(!/^\d{4}-\d{2}-\d{2}$/.test(v)){toast('先选一个日期');return;}
+  S.date=v;save();render();switchTab('home');
+  toast('已切到 '+v+'，可以直接补记');
+};
+document.querySelectorAll('#presetKind button').forEach(b=>b.onclick=()=>{
+  S.presetKind=b.dataset.k;save();renderPresets();
+  switchTab('book');
+  toast(b.dataset.k==='cheat'?'已切到欺骗餐：碳水脂肪放宽，蛋白不降':'已切回常规食谱');
+});
+document.getElementById('genBtn').onclick=()=>{renderPlans();toast('已按剩余额度生成');};
+document.getElementById('jumpDate').value=todayStr();
+document.getElementById('swapN').oninput=()=>renderSwap();
+document.getElementById('applySwap').onclick=()=>{
+  const n=parseFloat(document.getElementById('swapN').value)||0;
+  const g=S.goals[S.phase][S.day];
+  if(!g||!g.c){toast('先把今天的目标填上');return;}
+  if(n<=0){toast('先给个要挪的数');return;}
+  if(n>g.c){toast('碳水目标只有 '+g.c+' g，一次挪不了这么多');return;}
+  g.c=Math.round((g.c-n)*10)/10;
+  g.p=Math.round((g.p+n)*10)/10;
+  save();render();renderPlans();
+  toast(`目标已改为 碳 ${r0(g.c)} / 蛋 ${r0(g.p)} / 脂 ${r0(g.f)}，方案已重排`);
+};
+document.getElementById('swapRange').oninput=(e)=>{document.getElementById('swapN').value=e.target.value;renderSwap();};
+['gC','gP','gF'].forEach(id=>{
+  document.getElementById(id).oninput=(e)=>{
+    const k={gC:'c',gP:'p',gF:'f'}[id];
+    if(!S.goals[S.phase])S.goals[S.phase]={};
+    if(!S.goals[S.phase][S.day])S.goals[S.phase][S.day]={};
+    S.goals[S.phase][S.day][k]=e.target.value===''?null:parseFloat(e.target.value);
+    save();render();
+  };
+});
+const TODAY_MENU=[
+  {name:'燕麦（干）',grams:50},{name:'鸡蛋（全蛋）',grams:180},{name:'熟白米饭',grams:250},
+  {name:'鸡排（皇家小虎）',grams:200},{name:'去皮鸭腿',grams:90},{name:'蛋白粉',grams:60},{name:'香蕉',grams:120}
+];
+function applyTodayMenu(){
+  const have=new Set(S.records.filter(r=>r.date===S.date).map(r=>r.name));
+  const add=TODAY_MENU.filter(m=>!have.has(m.name)).map((m,i)=>({id:'m'+Date.now()+i,date:S.date,name:m.name,grams:m.grams}));
+  S.menuApplied=true;
+  if(!add.length){save();toast('今天这几项已经在了');render();return 0;}
+  S.records=S.records.concat(add);save();render();
+  toast('已记入今天 '+add.length+' 项食物');
+  return add.length;
+}
+function menuBoot(){
+  const wrap=document.getElementById('menuWrap');
+  const has=S.records.some(r=>r.date===S.date);
+  if(!S.menuApplied&&!has){applyTodayMenu();return;}
+  if(wrap)wrap.classList.toggle('hide',!!S.menuApplied||!has);
+}
+const CHIP_LIST=['鸡蛋3个','燕麦50克','米饭1碗','蛋白粉1勺','香蕉1根','鸡胸肉100克','炒鸡胸肉150克','虾仁100克','菠菜150克','西兰花150克','黄瓜1根','牛奶250毫升'];
+document.getElementById('chips').innerHTML=CHIP_LIST.map((t,i)=>`<button data-i="${i}"><span>${t}</span></button>`).join('');
+document.getElementById('chips').querySelectorAll('button').forEach(b=>b.onclick=()=>{
+  const t=CHIP_LIST[+b.dataset.i];const items=parse(t);
+  if(!items.length){toast('没认出：'+t);return;}
+  items.forEach(addRecord);render();toast('已加：'+items.map(i=>i.name+i.grams+'g').join('、'));
+});
+{const mb=document.getElementById('menuAdd');if(mb)mb.onclick=()=>{applyTodayMenu();document.getElementById('menuWrap').classList.add('hide');};}
+menuBoot();
+document.getElementById('export').onclick=()=>{
+  const blob=new Blob([JSON.stringify(S,null,2)],{type:'application/json'});
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='diet-'+S.date+'.json';a.click();
+  toast('已导出备份');
+};
+document.getElementById('reset').onclick=()=>{
+  if(!confirm('清空全部记录、食谱和设置？不可恢复'))return;
+  localStorage.removeItem(KEY);S=load();save();render();toast('已清空');
+};
+
+renderEquiv();render();
 </script>
 </body>
 </html>
