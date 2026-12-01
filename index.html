@@ -466,6 +466,7 @@ h2.sec:before{content:"";width:3px;height:11px;border-radius:2px;background:#3dd
 <div class="toast" id="toast"></div>
 
 <script>
+window.__APP_STARTED=true;
 /* ================= 食材库 ================= */
 const FOODS = [
   {name:'全脂牛奶', al:['全脂牛奶','全脂奶','牛奶'], c:5, p:3, f:4, unit:{'ml':1,'毫升':1,'杯':250,'克':1,'g':1}, role:'protein', tag:'奶'},
@@ -2137,6 +2138,7 @@ document.getElementById('reset').onclick=()=>{
 
 window.__APP_OK=false;
 window.addEventListener('error',function(e){
+  try{window.__LAST_ERR=(e.message||'')+' @'+e.lineno;window.__LOCAL_ERR=1;}catch(_){}
   try{
     var b=document.getElementById('errBar');
     if(!b){b=document.createElement('div');b.id='errBar';b.style.cssText='position:fixed;left:8px;right:8px;bottom:8px;z-index:9999;background:#5b1a1a;color:#ffd2cc;padding:9px 12px;border-radius:10px;font-size:12px;line-height:1.5';document.body.appendChild(b);}
@@ -2148,6 +2150,7 @@ catch(err){
   try{
     var bar=document.createElement('div');
     bar.style.cssText='position:fixed;left:8px;right:8px;bottom:8px;z-index:9999;background:#5b1a1a;color:#ffd2cc;padding:9px 12px;border-radius:10px;font-size:12px';
+    window.__LAST_ERR=(err&&err.message||err)+'';
     bar.textContent='页面初始化失败：'+(err&&err.message||err)+'。点「设置 → 清空全部」重置后再试。';
     document.body.appendChild(bar);
   }catch(_){}
@@ -2157,23 +2160,42 @@ catch(err){
 (function(){
   function warn(msg){
     try{
-      var b=document.createElement('div');
+      var b=document.createElement('div');b.id='appWarn';
       b.style.cssText='position:fixed;top:0;left:0;right:0;z-index:99999;background:#5b1a1a;color:#ffd2cc;padding:10px 12px;font-size:12.5px;line-height:1.6';
-      b.textContent=msg;document.body.appendChild(b);
+      b.textContent=msg+'（点我关掉）';
+      b.onclick=function(){try{b.parentNode.removeChild(b);}catch(e){}};
+      document.body.appendChild(b);
     }catch(e){}
   }
+  var checked=false;
+  function check(){
+    if(checked)return;checked=true;
+    var tabs=document.querySelectorAll('#tabs button'), ok=false;
+    for(var i=0;i<tabs.length;i++){if(tabs[i].getAttribute('data-tab')){ok=true;}}
+    if(window.__APP_OK&&ok)return;
+    if(!window.__APP_OK&&!window.__APP_STARTED){
+      warn('页面代码没能运行：要么网络太慢没加载完，要么浏览器版本太旧。下拉刷新一次；还不行就换 Chrome / 或者用「在浏览器打开」。');
+      return;
+    }
+    if(!window.__APP_OK&&window.__LAST_ERR){
+      warn('页面有一处没加载成功（'+window.__LAST_ERR+'）。下拉刷新试试，还不行把这个提示发给我。');
+      return;
+    }
+    if(!ok){
+      warn('页面结构没加载完整，下拉刷新一次。');
+      return;
+    }
+  }
   window.addEventListener('load',function(){
+    setTimeout(check,1200);
     setTimeout(function(){
-      if(!window.__APP_OK){
-        var has='onclick' in document.body;
-        warn('应用脚本没有跑起来（'+ (has?'浏览器版本可能太旧':'环境异常') +'）。换 Chrome 或 Edge 打开，或把手机浏览器更新后再试。');
-        return;
-      }
-      var tabs=document.querySelectorAll('#tabs button'), ok=false;
-      for(var i=0;i<tabs.length;i++){if(tabs[i].getAttribute('data-tab')){ok=true;}}
-      if(!ok)warn('页签结构异常，页面可能没加载完整，刷新一次试试。');
-    },600);
+      try{
+        var tabs=document.querySelectorAll('#tabs button');
+        if(tabs.length&&!window.__APP_OK){check();}
+      }catch(e){}
+    },3000);
   });
+  document.addEventListener('DOMContentLoaded',function(){setTimeout(check,2500);});
 })();
 </script>
 </body>
