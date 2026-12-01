@@ -505,7 +505,8 @@ const FOODS = [
   {name:'菠菜', al:['菠菜','菠菜叶'], c:0, p:0, f:0, unit:{'份':100,'克':1,'g':1}, def:100, role:'veg', tag:'蔬菜（水煮）'},
   {name:'生菜', al:['生菜','球形生菜'], c:0, p:0, f:0, unit:{'份':100,'克':1,'g':1}, def:100, role:'veg', tag:'蔬菜（水煮）'},
   {name:'大白菜', al:['大白菜','白菜'], c:0, p:0, f:0, unit:{'份':100,'克':1,'g':1}, def:100, role:'veg', tag:'蔬菜（水煮）'},
-  {name:'小白菜', al:['小白菜','青菜','小油菜'], c:0, p:0, f:0, unit:{'份':100,'克':1,'g':1}, def:100, role:'veg', tag:'蔬菜（水煮）'},
+  {name:'小白菜', al:['小白菜','小油菜'], c:0, p:0, f:0, unit:{'份':100,'克':1,'g':1}, def:100, role:'veg', tag:'蔬菜（水煮）'},
+  {name:'青菜', al:['青菜','上海青','油菜'], c:0, p:0, f:0, unit:{'份':100,'克':1,'g':1}, def:100, role:'veg', tag:'蔬菜（水煮）'},
   {name:'油麦菜', al:['油麦菜','莜麦菜'], c:0, p:0, f:0, unit:{'份':100,'克':1,'g':1}, def:100, role:'veg', tag:'蔬菜（水煮）'},
   {name:'芹菜', al:['芹菜','西芹'], c:3.3, p:1.2, f:0.2, unit:{'份':100,'克':1,'g':1}, def:100, role:'veg', tag:'蔬菜（水煮）'},
   {name:'胡萝卜', al:['胡萝卜','红萝卜'], c:8.8, p:1.0, f:0.2, unit:{'根':150,'克':1,'g':1}, def:150, role:'veg', tag:'蔬菜（水煮）'},
@@ -890,36 +891,62 @@ function weekReport(){
 
 /* ================= 语音 ================= */
 const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
-let rec=null,listening=false,voiceMode='diet';
+let rec=null,listening=false,voiceMode='diet',voiceGuard=null;
 function stopListenUI(){
   listening=false;
+  if(voiceGuard){clearTimeout(voiceGuard);voiceGuard=null;}
   const m=document.getElementById('mic');if(m)m.classList.remove('rec');
   const ml=document.getElementById('micLabel');if(ml)ml.textContent='说一句话记账';
   const gm=document.getElementById('gymMic');if(gm){gm.classList.remove('rec');gm.textContent='语音记训练';}
 }
+function killRec(){
+  if(!rec)return;
+  try{rec.onresult=rec.onerror=rec.onend=rec.onstart=null;rec.abort&&rec.abort();}catch(e){}
+  rec=null;
+}
 function stopRec(){
-  try{if(rec&&listening){try{rec.stop();}catch(e){}rec.abort&&rec.abort();}}catch(e){}
+  killRec();
   stopListenUI();
 }
 function speak(text){
   if(!('speechSynthesis' in window)){toast('这台设备不支持播报');return;}
-  speechSynthesis.cancel();
-  const u=new SpeechSynthesisUtterance(text);u.lang='zh-CN';u.rate=1;speechSynthesis.speak(u);
+  try{speechSynthesis.cancel();}catch(e){}
+  const u=new SpeechSynthesisUtterance(text);u.lang='zh-CN';u.rate=1;
+  try{speechSynthesis.speak(u);}catch(e){}
 }
-if(SR){
-  rec=new SR();rec.lang='zh-CN';rec.interimResults=false;rec.continuous=false;rec.maxAlternatives=1;
-  rec.onstart=()=>{listening=true;
-    if(voiceMode==='diet'){document.getElementById('mic').classList.add('rec');document.getElementById('micLabel').textContent='正在听，说完再点';}
-    else {const gm=document.getElementById('gymMic');gm.classList.add('rec');gm.textContent='正在听… 点我结束';}
+function voiceErrMsg(code){
+  if(code==='not-allowed'||code==='service-not-allowed')return '麦克风没权限：浏览器地址栏的麦克风图标点允许，系统设置里也要给浏览器麦克风权限';
+  if(code==='network')return '网络受限：Chrome/Edge 的语音识别要靠谷歌云，国内大概率连不上。用输入框，或手机输入法自带的语音键';
+  if(code==='no-speech')return '没听到声音，再说一次';
+  if(code==='audio-capture')return '没找到麦克风，检查设备';
+  if(code==='aborted')return '';
+  return '语音识别失败（'+code+'），可以打字记录';
+}
+/* 每次启动都新建实例：旧实例复用容易抛 InvalidStateError，手机端表现就是点了没反应 */
+function startVoice(mode){
+  voiceMode=mode||'diet';
+  if(!SR){toast('当前浏览器不支持网页语音识别，用输入框或输入法的语音键');return;}
+  killRec();
+  const r=new SR();
+  r.lang='zh-CN';r.interimResults=false;r.continuous=false;r.maxAlternatives=1;
+  r.onstart=()=>{
+    listening=true;
+    if(voiceGuard){clearTimeout(voiceGuard);voiceGuard=null;}
+    if(voiceMode==='diet'){
+      const m=document.getElementById('mic');if(m)m.classList.add('rec');
+      const ml=document.getElementById('micLabel');if(ml)ml.textContent='正在听，说完再点';
+    }else{
+      const gm=document.getElementById('gymMic');
+      if(gm){gm.classList.add('rec');gm.textContent='正在听… 点我结束';}
+    }
   };
-  rec.onerror=(e)=>{
-    stopListenUI();
-    if(e.error==='not-allowed')toast('麦克风没权限，去浏览器设置里允许');
-    else if(e.error==='no-speech')toast('没听到声音，再说一次');
-    else if(e.error!=='aborted')toast('语音识别失败，可以打字记录');
+  r.onerror=(e)=>{
+    const msg=voiceErrMsg(e.error||'');
+    killRec();stopListenUI();
+    if(msg)toast(msg);
   };
-  rec.onend=()=>{stopListenUI();};
-  rec.onresult=(e)=>{
+  r.onend=()=>{killRec();stopListenUI();};
+  r.onresult=(e)=>{
     const t=e.results[0][0].transcript;
     if(voiceMode==='gym'){
       const norm=cvtCN(t);
@@ -941,22 +968,22 @@ if(SR){
     const line=`已记 ${items.map(i=>i.name+i.grams+'克').join('、')}。碳水${l.c>=0?'还剩':'已超'}${r0(Math.abs(l.c))}克，蛋白${l.p>=0?'还剩':'已超'}${r0(Math.abs(l.p))}克，脂肪${l.f>=0?'还剩':'已超'}${r0(Math.abs(l.f))}克。`;
     toast(line);speak(line);
   };
-}else{
-  document.getElementById('micLabel').textContent='本机不支持语音';
-  document.getElementById('recHint').textContent='当前浏览器不支持语音识别，用下面输入框记录（手机键盘的语音输入一样能用）。';
+  rec=r;
+  try{r.start();}
+  catch(e){killRec();toast('启动语音失败：'+(e.message||'请再点一次'));return;}
+  if(voiceGuard)clearTimeout(voiceGuard);
+  voiceGuard=setTimeout(()=>{
+    if(!listening){killRec();stopListenUI();toast('麦克风没启动起来：确认已允许麦克风权限，或换 Chrome / Edge 再试');}
+  },4500);
+}
+if(!SR){
+  const ml=document.getElementById('micLabel');if(ml)ml.textContent='本机不支持语音';
+  const rh=document.getElementById('recHint');if(rh)rh.textContent='当前浏览器不支持语音识别，用输入框记录（手机键盘的语音输入一样能用）。';
 }
 document.getElementById('mic').onclick=()=>{
-  if(!rec){toast('当前环境不支持语音识别，用输入框吧');return;}
   if(listening){stopRec();toast('已结束语音录入');return;}
-  voiceMode='diet';
-  try{rec.start();}catch(e){toast('启动语音失败：'+e.message);}
+  startVoice('diet');
 };
-document.querySelectorAll('#phaseSel button').forEach(b=>b.onclick=()=>{
-  const old=S.goals[S.phase][S.day];
-  S.phase=b.dataset.p;save();render();
-  const now=S.goals[S.phase][S.day];
-  toast('已切到 '+PHASES[S.phase].name+'：'+S.date+' 的'+ (S.day==='train'?'训练日':'休息日') +'目标 '+r0(now.c)+' / '+r0(now.p)+' / '+r0(now.f));
-});
 document.getElementById('speak').onclick=()=>{
   const t=sumToday(),l=lefts();
   speak(`今天已摄入碳水${r0(t.c)}克，蛋白${r0(t.p)}克，脂肪${r0(t.f)}克，热量${r0(t.kcal)}千卡。目标还剩碳水${r0(l.c)}克，蛋白${r0(l.p)}克，脂肪${r0(l.f)}克，热量${r0(l.kcal)}千卡。`);
@@ -1010,7 +1037,7 @@ function addRecord(it){
 /* ================= 方案生成 ================= */
 function buildPlans(rem){
   const proteins=FOODS.filter(f=>f.role==='protein'&&f.p>=13&&f.name!=='蛋清');
-  const carbs=FOODS.filter(f=>f.role==='carb'&&f.c>=15);
+  const carbs=FOODS.filter(f=>f.role==='carb'&&f.c>=15&&!(f.tag&&f.tag.indexOf('水果')===0));
   const list=[];
   if(rem.p<=0&&rem.c<=0) return [];
   proteins.forEach(P=>carbs.forEach(C=>{
@@ -1042,18 +1069,19 @@ function buildPlans(rem){
     list.push({P,C,gp,gc,tot,diff,overF});
   }));
   list.sort((x,y)=>x.diff-y.diff);
-  const out=[];const used=new Set(),usedP=new Set();
-  const take=(strict)=>{
+  const out=[];const used=new Set(),usedP=new Set(),usedC=new Set();
+  const take=(strict,uniqC)=>{
     for(const x of list){
       if(out.length>=3)return;
       if(x.overF>0.3)continue;
       const k=(x.gp>0?x.P.name:'carb')+'|'+x.C.name;
       if(used.has(k))continue;
+      if(uniqC&&usedC.has(x.C.name))continue;
       if(strict&&x.gp>0&&usedP.has(x.P.name))continue;
-      used.add(k);if(x.gp>0)usedP.add(x.P.name);out.push(x);
+      used.add(k);if(x.gp>0)usedP.add(x.P.name);usedC.add(x.C.name);out.push(x);
     }
   };
-  take(true);take(false);
+  take(true,true);take(false,true);if(out.length<3)take(false,false);
   return out;
 }
 function planVeg(rem){
@@ -1323,10 +1351,15 @@ function defaultGrams(f){
   return 100;
 }
 let menuCat='all',menuKw='';
-const MENU_CATS=[['all','全部'],['veg','蔬菜'],['meat','肉'],['fish','水产'],['fruit','水果'],['carb','主食'],['egg','蛋奶补剂'],['out','外食'],['cheat','欺骗餐'],['fat','油脂']];
+const MENU_CATS=[['all','全部'],['veg','蔬菜'],['meat','肉'],['fish','水产'],['fruit','水果'],['carb','主食'],['egg','蛋奶补剂'],['out','外食'],['tsd','塔斯汀'],['hls','华莱士'],['ly','临榆'],['cheat','欺骗餐'],['fat','油脂']];
 function foodCat(f){
   if(f.role==='veg')return 'veg';
-  if(f.role==='out')return 'out';
+  if(f.role==='out'){
+    if(f.tag==='塔斯汀')return 'tsd';
+    if(f.tag==='华莱士')return 'hls';
+    if(f.tag&&f.tag.indexOf('临榆')===0)return 'ly';
+    return 'out';
+  }
   if(f.role==='cheat')return 'cheat';
   if(f.tag&&f.tag.indexOf('水果')===0)return 'fruit';
   if(f.role==='fat')return 'fat';
@@ -1881,10 +1914,8 @@ document.getElementById('gymAdd').onclick=()=>{
 };
 document.getElementById('gymClear').onclick=()=>{document.getElementById('gymTxt').value='';};
 document.getElementById('gymMic').onclick=()=>{
-  if(!rec){toast('这台设备不支持语音识别，用输入框打字吧');return;}
   if(listening){stopRec();toast('已结束语音录入');return;}
-  voiceMode='gym';
-  try{rec.start();}catch(e){toast('启动语音失败：'+e.message);}
+  startVoice('gym');
 };
 /* 身体参数 */
 [['bW','w'],['bH','h'],['bA','age'],['bFR','fRest'],['bFT','fTrain']].forEach(([id,k])=>{
